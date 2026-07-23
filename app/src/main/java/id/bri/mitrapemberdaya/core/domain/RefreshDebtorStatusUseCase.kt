@@ -24,8 +24,14 @@ class RefreshDebtorStatusUseCase @Inject constructor(
 
         val updates = businessUpdateDao.getByDebtor(debtorId) // periodMonth DESC → newest first
         val visits = visitDao.getByDebtor(debtorId)
+        val progress = coachingDao.getProgressByDebtor(debtorId)
+
+        // Debitur tanpa data lapangan (mis. kohort mock leaderboard) — pertahankan status seed,
+        // jangan timpa dengan skor 0. Derivasi hanya untuk debitur yang punya aktivitas.
+        if (updates.isEmpty() && visits.isEmpty() && progress.isEmpty()) return
+
         val totalSteps = coachingDao.getAllSteps().size
-        val completedSteps = coachingDao.getProgressByDebtor(debtorId).count { it.completedAt != null }
+        val completedSteps = progress.count { it.completedAt != null }
 
         val derived = computeDerived(
             completedSteps = completedSteps,
