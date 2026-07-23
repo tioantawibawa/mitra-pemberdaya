@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Mitra Pemberdaya</string>
+    <string name="disclaimer_simulasi">Prototipe hackathon — seluruh data adalah simulasi.</string>
+</resources>

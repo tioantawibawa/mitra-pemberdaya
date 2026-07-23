@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base theme malam (F12). Warna Compose diatur MitraTheme; ini mencegah kilatan putih. -->
+    <style name="Theme.MitraPemberdaya" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#0B2036</item>
+        <item name="android:windowBackground">#10161C</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

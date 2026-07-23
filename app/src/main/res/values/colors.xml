@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Palet identitas visual — docs/05-screens-flows.md §1 -->
+    <color name="navy_primary">#00437A</color>
+    <color name="blue_secondary">#0060A9</color>
+    <color name="orange_accent">#F37021</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="card_bg">#F4F8FC</color>
+    <color name="ic_launcher_background">#00437A</color>
+</resources>
