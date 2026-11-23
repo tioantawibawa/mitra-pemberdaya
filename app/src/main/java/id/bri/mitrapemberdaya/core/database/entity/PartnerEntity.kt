@@ -13,6 +13,8 @@ data class PartnerEntity(
     val type: PartnerType,
     val region: String,
     val phone: String,
+    /** Email akun (login). Null untuk data lama/seed tanpa akun. */
+    val email: String? = null,
     val certifiedAt: Long? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),

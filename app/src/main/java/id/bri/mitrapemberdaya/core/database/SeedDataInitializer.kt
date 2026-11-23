@@ -63,17 +63,17 @@ class SeedDataInitializer @Inject constructor(
                 PartnerEntity(
                     id = 1, name = "Pak Harto — Alumni Kupedes 2019",
                     type = PartnerType.ALUMNI_MENTOR, region = "Jakarta Timur",
-                    phone = "0812-0000-0001", certifiedAt = daysAgo(400),
+                    phone = "0812-0000-0001", email = "pak.harto@demo.mitra", certifiedAt = daysAgo(400),
                 ),
                 PartnerEntity(
                     id = 2, name = "Bu Lastri — Agen Pemberdaya",
                     type = PartnerType.AGEN_PEMBERDAYA, region = "Jakarta Timur",
-                    phone = "0812-0000-0002", certifiedAt = daysAgo(300),
+                    phone = "0812-0000-0002", email = "bu.lastri@demo.mitra", certifiedAt = daysAgo(300),
                 ),
                 PartnerEntity(
                     id = 3, name = "Koperasi Maju Bersama",
                     type = PartnerType.LEMBAGA, region = "Jakarta Timur",
-                    phone = "0812-0000-0003", certifiedAt = daysAgo(600),
+                    phone = "0812-0000-0003", email = "koperasi@demo.mitra", certifiedAt = daysAgo(600),
                 ),
             ),
         )

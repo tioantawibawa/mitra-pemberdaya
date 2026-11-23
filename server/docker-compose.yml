@@ -1,0 +1,50 @@
+# Jalankan di VPS: docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mitra
+      POSTGRES_USER: mitra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mitra -d mitra"]
+      interval: 5s
+      retries: 10
+    # Tidak dipublikasikan ke host: hanya bisa diakses service `api`.
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://mitra:${POSTGRES_PASSWORD}@db:5432/mitra
+      JWT_SECRET: ${JWT_SECRET:?isi JWT_SECRET di .env}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      PORT: "3000"
+    # Dibuka ke localhost saja; akses publik lewat Caddy (HTTPS).
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: ["https"]
+    depends_on: [api]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+    command: caddy reverse-proxy --from ${API_DOMAIN} --to api:3000
+    volumes:
+      - caddy_data:/data
+
+volumes:
+  pgdata:
+  caddy_data:

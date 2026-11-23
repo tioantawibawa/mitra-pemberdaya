@@ -41,6 +41,7 @@ import id.bri.mitrapemberdaya.core.ui.theme.SuccessGreen
 @Composable
 fun ProfileScreen(
     onOpenLeaderboard: () -> Unit,
+    onLogout: () -> Unit,
     showMessage: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
@@ -136,6 +137,10 @@ fun ProfileScreen(
         OutlinedButton(onClick = onOpenLeaderboard, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Filled.Leaderboard, contentDescription = null)
             Text("  Leaderboard Mitra (Supervisor)")
+        }
+
+        OutlinedButton(onClick = { viewModel.logout(onLogout) }, modifier = Modifier.fillMaxWidth()) {
+            Text("Keluar")
         }
 
         Text(

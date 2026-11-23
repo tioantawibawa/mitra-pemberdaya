@@ -1,0 +1,21 @@
+{
+  "name": "mitra-pemberdaya-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend auth (register/login) untuk aplikasi Mitra Pemberdaya — Express + PostgreSQL",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/index.js",
+    "migrate": "node scripts/migrate.js",
+    "seed": "node scripts/seed.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1"
+  }
+}
