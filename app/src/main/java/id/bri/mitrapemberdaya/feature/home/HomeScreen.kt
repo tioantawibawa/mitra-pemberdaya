@@ -33,6 +33,7 @@ import id.bri.mitrapemberdaya.navigation.HomeTab
 fun HomeScreen(
     onOpenDebtor: (Long) -> Unit,
     onOpenLeaderboard: () -> Unit,
+    onLogout: () -> Unit,
     showMessage: (String) -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(HomeTab.BERANDA) }
@@ -60,6 +61,7 @@ fun HomeScreen(
             HomeTab.PROFIL -> ProfileScreen(
                 modifier = contentModifier,
                 onOpenLeaderboard = onOpenLeaderboard,
+                onLogout = onLogout,
                 showMessage = showMessage,
             )
         }

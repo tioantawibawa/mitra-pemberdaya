@@ -29,7 +29,15 @@ data class ProfileUiState(
 class ProfileViewModel @Inject constructor(
     private val repository: MitraRepository,
     prefs: AppPreferences,
+    private val auth: id.bri.mitrapemberdaya.core.repository.AuthRepository,
 ) : ViewModel() {
+
+    fun logout(onDone: () -> Unit) {
+        viewModelScope.launch {
+            auth.logout()
+            onDone()
+        }
+    }
 
     private val partnerIdFlow = prefs.loggedInPartnerIdFlow.map { it ?: 1L }
 

@@ -19,6 +19,7 @@ import id.bri.mitrapemberdaya.feature.business.BusinessUpdateScreen
 import id.bri.mitrapemberdaya.feature.debtor.DebtorDetailScreen
 import id.bri.mitrapemberdaya.feature.home.HomeScreen
 import id.bri.mitrapemberdaya.feature.login.LoginScreen
+import id.bri.mitrapemberdaya.feature.login.RegisterScreen
 import id.bri.mitrapemberdaya.feature.module.ModuleChecklistScreen
 import id.bri.mitrapemberdaya.feature.supervisor.SupervisorLeaderboardScreen
 import id.bri.mitrapemberdaya.feature.visit.VisitCheckInScreen
@@ -48,6 +49,18 @@ fun MitraNavHost(
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }
                 },
+                onRegister = { navController.navigate(Screen.Register.route) },
+            )
+        }
+
+        composable(Screen.Register.route) {
+            RegisterScreen(
+                onRegistered = {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                },
+                onBack = { navController.popBackStack() },
             )
         }
 
@@ -55,6 +68,11 @@ fun MitraNavHost(
             HomeScreen(
                 onOpenDebtor = { id -> navController.navigate(Screen.DebtorDetail.createRoute(id)) },
                 onOpenLeaderboard = { navController.navigate(Screen.Leaderboard.route) },
+                onLogout = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(Screen.Home.route) { inclusive = true }
+                    }
+                },
                 showMessage = showMessage,
             )
         }

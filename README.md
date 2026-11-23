@@ -54,6 +54,10 @@ Butuh JDK 17 dan Android SDK (platform android-36 terpasang). Dari folder proyek
 ```
 APK debug: `app/build/outputs/apk/debug/app-debug.apk`.
 
+## Auth & Database (VPS)
+Login/Register via email ke backend PostgreSQL di `server/` — lihat `docs/07-backend-vps.md`
+(deploy, endpoint, build dengan `-PapiBaseUrl`). Akun demo: `npm run seed`.
+
 ## TODO Production (di luar MVP hackathon)
 - **Enkripsi database at-rest** (SQLCipher / EncryptedRoom) — MVP menyimpan data
   simulasi tanpa enkripsi. Wajib sebelum menyentuh data debitur nyata.

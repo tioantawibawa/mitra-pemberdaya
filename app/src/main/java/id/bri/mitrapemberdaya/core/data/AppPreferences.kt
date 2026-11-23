@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +22,18 @@ class AppPreferences @Inject constructor(
 ) {
     private val seedDoneKey = booleanPreferencesKey("seed_done")
     private val loggedInPartnerKey = longPreferencesKey("logged_in_partner_id")
+
+    private val authTokenKey = stringPreferencesKey("auth_token")
+
+    // TODO production: simpan token terenkripsi (Keystore), bukan DataStore polos.
+    suspend fun getAuthToken(): String? =
+        context.dataStore.data.map { it[authTokenKey] }.first()
+
+    suspend fun setAuthToken(token: String?) {
+        context.dataStore.edit { prefs ->
+            if (token == null) prefs.remove(authTokenKey) else prefs[authTokenKey] = token
+        }
+    }
 
     suspend fun isSeedDone(): Boolean =
         context.dataStore.data.map { it[seedDoneKey] ?: false }.first()
