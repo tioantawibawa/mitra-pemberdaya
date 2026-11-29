@@ -22,8 +22,8 @@ android {
         applicationId = "com.tioantawibawa.mitrapemberdaya"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.1-pilot"
+        versionCode = 4
+        versionName = "0.3.0-pilot"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }

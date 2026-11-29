@@ -1,27 +1,29 @@
 # Pilot operasional dan monetisasi
 
+Sejak 0.3.0, gunakan [panduan Google Sheets dan registrasi](09-google-sheets-auth.md) untuk penyimpanan online. Contoh SQLite di bawah khusus pengembangan lokal. Pemilihan akun demo pada Android telah diganti formulir Masuk/Daftar.
+
 Implementasi ini menambah perangkat untuk menjalankan dan mengevaluasi pilot berbayar. Harga masih dikonfigurasi manual; belum ada penagihan otomatis atau integrasi sistem bank. Gunakan data simulasi sampai pekerjaan keamanan dan operasional di bagian akhir selesai.
 
 ## Yang tersedia
 
 - Android: Tugas Hari Ini, tenggat dan hasil tindak lanjut yang persisten, draf perkembangan usaha, pencatatan periode yang sama tanpa duplikasi, alur kunjungan langsung ke pencatatan usaha.
-- Android: mode demo terpisah dari mode server; autentikasi email/password; token dienkripsi dengan Android Keystore; data Room tetap dapat dikerjakan offline setelah login pertama.
+- Android: autentikasi email/password dan registrasi; token dienkripsi dengan Android Keystore; data Room tetap dapat dikerjakan offline setelah login pertama.
 - Sinkronisasi jaringan nyata: antrean LOCAL baru diakui setelah API berhasil; pengakuan memperhatikan versi agar edit saat pengiriman tidak tertimpa. Batch dibatasi 900 catatan. Kirim otomatis saat aplikasi aktif atau jaringan kembali tersedia; tombol kirim ulang ada di Profil.
 - Penugasan: server membatasi akses berdasarkan lembaga, peran, dan mitra. Cache binaan yang telah dialihkan disembunyikan saat koneksi berikutnya; catatan belum terkirim dipertahankan dan diberi pemberitahuan di Profil. Supervisor dapat memulihkan penugasan untuk mengirimnya.
 - Supervisor web: penugasan, pemeriksaan kunjungan, tahap graduasi, konfirmasi pembayaran lembaga, indikator hasil, ekspor CSV, log perubahan, dan pengaturan harga langganan pilot.
-- Server Python/SQLite: password dengan scrypt, sesi kedaluwarsa 8 jam, pencabutan sesi, pembatasan percobaan masuk, transaksi batch atomik, pemeriksaan versi, cookie HttpOnly dan SameSite, pemeriksaan asal permintaan, tanpa log payload pribadi.
+- Server Python/Google Sheets (SQLite khusus pengembangan): password dengan scrypt, sesi kedaluwarsa 8 jam, pencabutan sesi, pembatasan percobaan masuk, transaksi batch atomik, pemeriksaan versi, cookie HttpOnly dan SameSite, pemeriksaan asal permintaan, tanpa log payload pribadi.
 - Binaan yang belum pernah dikunjungi masuk sinyal awal, konsisten antara server dan Android.
 - Migrasi Room versi 1 → 2 mempertahankan data; koordinat lama tidak lagi dianggap persetujuan fee.
 
 ## Jalankan server dan dashboard
 
-Python 3.11 atau lebih baru, tanpa dependency runtime tambahan. Dari root repository:
+Contoh pengembangan lokal memakai Python 3.11 atau lebih baru tanpa dependency tambahan. Mode Sheets memerlukan `server/requirements.txt`. Dari root repository:
 
 ```bash
-python -m server.app seed-demo --db mitra-pilot.sqlite3 --tenant demo
-python -m server.app create-user --db mitra-pilot.sqlite3 --tenant demo --email supervisor@example.test --role supervisor
-python -m server.app create-user --db mitra-pilot.sqlite3 --tenant demo --email mitra@example.test --role partner --partner-id 1
-MITRA_DEV_HTTP=1 python -m server.app serve --db mitra-pilot.sqlite3 --port 8080
+python -m server.app seed-demo --storage sqlite --db mitra-pilot.sqlite3 --tenant demo
+python -m server.app create-user --storage sqlite --db mitra-pilot.sqlite3 --tenant demo --email supervisor@example.test --role supervisor
+python -m server.app create-user --storage sqlite --db mitra-pilot.sqlite3 --tenant demo --email mitra@example.test --role partner --partner-id 1
+MITRA_DEV_HTTP=1 python -m server.app serve --storage sqlite --db mitra-pilot.sqlite3 --port 8080
 ```
 
 Password ditanyakan interaktif, minimal 12 karakter; tidak ada password bawaan. `seed-demo` harus dipanggil secara eksplisit, hanya sekali untuk tenant baru. Tenant lain dapat dibuat dengan identifier berbeda; data demo masing-masing terpisah. Dashboard lokal: `http://127.0.0.1:8080`. Masuk dengan akun supervisor. Akun mitra dipakai di Android.
@@ -33,7 +35,7 @@ Password ditanyakan interaktif, minimal 12 karakter; tidak ada password bawaan. 
 Butuh JDK 17, Android SDK platform 36 dan build-tools 36.0.0. Isi `local.properties` sesuai lokasi SDK lokal.
 
 ```bash
-# Demo offline; tidak melakukan pengiriman simulasi yang mengaku sudah terkirim.
+# Tanpa URL, halaman akun tampil tetapi layanan login/daftar belum aktif.
 ./gradlew testDebugUnitTest assembleDebug
 
 # Emulator Android → server di komputer yang sama.

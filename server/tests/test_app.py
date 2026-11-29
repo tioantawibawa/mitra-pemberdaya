@@ -29,6 +29,9 @@ class PilotTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def reopen_store(self):
+        return Store(self.store.path)
+
     def user(self,email):
         token=self.store.login(email,PASSWORD)['token']
         return self.store.authenticate(token)
@@ -110,7 +113,7 @@ class PilotTests(unittest.TestCase):
             self.store.sync(self.partner,{'followUps':[follow]})
         follow['outcome']='Pencatatan usaha mulai dilakukan'
         self.store.sync(self.partner,{'followUps':[follow]})
-        reopened=Store(self.store.path)
+        reopened=self.reopen_store()
         saved=reopened.snapshot(self.partner)['followUps'][0]
         self.assertEqual(1,saved['partnerId'])
         self.assertEqual(follow['outcome'],saved['outcome'])

@@ -19,6 +19,7 @@ __pycache__/
 *.sqlite3-shm
 *.sqlite3-wal
 server/.env
+*service-account*.json
 
 # Upload signing material must never enter source control
 *.jks
