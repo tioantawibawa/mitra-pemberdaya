@@ -19,18 +19,37 @@ android {
     require(!pilotUrl.contains('"') && !pilotUrl.contains('\\') && !pilotUrl.contains('\n'))
     defaultConfig {
         buildConfigField("String", "PILOT_API_URL", "\"$pilotUrl\"")
-        applicationId = "id.bri.mitrapemberdaya"
+        applicationId = "com.tioantawibawa.mitrapemberdaya"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0-pilot"
+        targetSdk = 36
+        versionCode = 3
+        versionName = "0.2.1-pilot"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }
 
+    // Supply the existing upload key through local environment or CI secrets only.
+    val uploadStore = providers.environmentVariable("MITRA_UPLOAD_STORE_FILE").orNull
+    val uploadStorePassword = providers.environmentVariable("MITRA_UPLOAD_STORE_PASSWORD").orNull
+    val uploadAlias = providers.environmentVariable("MITRA_UPLOAD_KEY_ALIAS").orNull
+    val uploadKeyPassword = providers.environmentVariable("MITRA_UPLOAD_KEY_PASSWORD").orNull
+    val signingValues = listOf(uploadStore, uploadStorePassword, uploadAlias, uploadKeyPassword)
+    require(signingValues.all { it.isNullOrBlank() } || signingValues.all { !it.isNullOrBlank() }) {
+        "Lengkapi keempat MITRA_UPLOAD_* untuk penandatanganan rilis."
+    }
+    if (!uploadStore.isNullOrBlank()) {
+        signingConfigs.create("upload") {
+            storeFile = file(uploadStore)
+            storePassword = uploadStorePassword
+            keyAlias = uploadAlias
+            keyPassword = uploadKeyPassword
+        }
+    }
+
     buildTypes {
         release {
+            if (!uploadStore.isNullOrBlank()) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
