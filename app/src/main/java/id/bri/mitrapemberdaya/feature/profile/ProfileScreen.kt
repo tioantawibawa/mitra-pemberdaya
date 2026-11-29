@@ -106,9 +106,9 @@ fun ProfileScreen(
                     )
                     Text(
                         text = if (state.pendingSync > 0) {
-                            "${state.pendingSync} data belum tersinkron"
+                            "${state.pendingSync} catatan tersimpan di perangkat"
                         } else {
-                            "Semua data tersinkron"
+                            "Tidak ada catatan aktivitas menunggu kirim"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(start = 10.dp),
@@ -123,23 +123,28 @@ fun ProfileScreen(
                             )
                         }
                     },
-                    enabled = state.pendingSync > 0,
+                    enabled = !state.syncing,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 12.dp),
                 ) {
-                    Text("Sinkronkan")
+                    Text(if (state.syncing) "Mengirim…" else "Perbarui dan kirim catatan")
                 }
             }
         }
 
-        OutlinedButton(onClick = onOpenLeaderboard, modifier = Modifier.fillMaxWidth()) {
+        if (state.suspendedPending > 0) Text(
+            "${state.suspendedPending} binaan telah dialihkan dan memiliki catatan belum terkirim. Catatan tetap disimpan; hubungi supervisor untuk pemulihan penugasan.",
+            color = MaterialTheme.colorScheme.error)
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+
+        if (id.bri.mitrapemberdaya.BuildConfig.PILOT_API_URL.isBlank()) OutlinedButton(onClick = onOpenLeaderboard, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Filled.Leaderboard, contentDescription = null)
             Text("  Leaderboard Mitra (Supervisor)")
         }
 
         Text(
-            text = "Prototipe hackathon — seluruh data adalah simulasi.",
+            text = if (id.bri.mitrapemberdaya.BuildConfig.PILOT_API_URL.isBlank()) "Mode demo — catatan belum dikirim ke server." else "Data dibatasi sesuai penugasan lembaga Anda.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

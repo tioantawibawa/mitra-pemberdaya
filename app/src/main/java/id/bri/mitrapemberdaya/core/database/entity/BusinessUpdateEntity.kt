@@ -1,5 +1,6 @@
 package id.bri.mitrapemberdaya.core.database.entity
 
+import kotlinx.serialization.Serializable
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -8,6 +9,7 @@ import id.bri.mitrapemberdaya.core.model.BusinessCondition
 import id.bri.mitrapemberdaya.core.model.SyncStatus
 
 /** Update Usaha / "neraca sederhana" — docs/03-data-model.md §1 (business_update). */
+@Serializable
 @Entity(
     tableName = "business_update",
     foreignKeys = [

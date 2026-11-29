@@ -58,6 +58,8 @@ fun BusinessUpdateScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
+            Text(if (state.restored) "Draf dipulihkan. Periksa kembali sebelum menyimpan." else "Draf disimpan otomatis di perangkat.", style = MaterialTheme.typography.bodySmall)
+            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             OutlinedTextField(
                 value = state.revenue,
                 onValueChange = viewModel::onRevenueChange,

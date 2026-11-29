@@ -90,14 +90,39 @@ fun BerandaScreen(
                     modifier = Modifier.weight(1f),
                 )
                 StatCard(
-                    title = "Proyeksi Insentif",
-                    value = formatRupiahSingkat(state.proyeksiInsentif),
+                    title = "Menunggu Kirim",
+                    value = state.pendingSync.toString(),
                     icon = Icons.Filled.Payments,
                     modifier = Modifier.weight(1f),
                 )
             }
         }
 
+        item { Text("Tugas hari ini", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
+        val now = System.currentTimeMillis()
+        val plans = state.followUps.associateBy { it.debtorId }
+        val tasks = state.debtors.filter { debtor ->
+            val plan = plans[debtor.id]
+            val days = id.bri.mitrapemberdaya.core.domain.DomainRules.daysSince(state.lastVisitByDebtor[debtor.id], now)
+            (plan?.completedAt == null && (plan != null && plan.dueAt <= now + 86_400_000L || debtor.status == id.bri.mitrapemberdaya.core.model.StatusDebitur.SINYAL)) ||
+                days == null || days >= 15
+        }.sortedWith(compareBy<DebtorEntity> { plans[it.id]?.takeIf { plan -> plan.completedAt == null }?.dueAt ?: Long.MAX_VALUE }
+            .thenBy { it.status.ordinal })
+        if (tasks.isEmpty()) item { Text("Tidak ada tugas mendesak. Lanjutkan jadwal pembinaan Anda.") }
+        items(tasks, key = { "task-${it.id}" }) { debtor ->
+            val plan = plans[debtor.id]?.takeIf { it.completedAt == null }
+            Card(modifier = Modifier.fillMaxWidth().clickable { onOpenDebtor(debtor.id) }) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(debtor.businessName, style = MaterialTheme.typography.titleMedium)
+                    Text(id.bri.mitrapemberdaya.core.domain.PilotRules.taskReason(
+                        debtor.status == id.bri.mitrapemberdaya.core.model.StatusDebitur.SINYAL,
+                        id.bri.mitrapemberdaya.core.domain.DomainRules.daysSince(state.lastVisitByDebtor[debtor.id], now), plan?.dueAt, now))
+                    plan?.let { Text("${it.action} · ${id.bri.mitrapemberdaya.core.ui.formatTanggal(it.dueAt)}") }
+                    androidx.compose.material3.TextButton(onClick = { onOpenDebtor(debtor.id) }) { Text("Buka dan tindak lanjuti") }
+                }
+            }
+        }
+        item { Text("Semua binaan", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) }
         if (state.debtors.isEmpty()) {
             item {
                 EmptyState(

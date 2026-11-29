@@ -9,6 +9,12 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BusinessUpdateDao {
+    @androidx.room.Upsert suspend fun merge(item: BusinessUpdateEntity)
+    @Query("SELECT * FROM business_update WHERE debtorId IN (SELECT id FROM debtor WHERE activeAssignment = 1) AND syncStatus = 'LOCAL'")
+    suspend fun pending(): List<BusinessUpdateEntity>
+    @Query("UPDATE business_update SET syncStatus = 'SYNCED' WHERE id = :id AND updatedAt = :version")
+    suspend fun acknowledge(id: Long, version: Long)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(update: BusinessUpdateEntity): Long
 
@@ -22,9 +28,9 @@ interface BusinessUpdateDao {
     @Query("SELECT * FROM business_update WHERE debtorId = :debtorId ORDER BY periodMonth DESC")
     suspend fun getByDebtor(debtorId: Long): List<BusinessUpdateEntity>
 
-    @Query("SELECT COUNT(*) FROM business_update WHERE syncStatus = 'LOCAL'")
+    @Query("SELECT COUNT(*) FROM business_update WHERE debtorId IN (SELECT id FROM debtor WHERE activeAssignment = 1) AND syncStatus = 'LOCAL'")
     fun observeLocalCount(): Flow<Int>
 
-    @Query("UPDATE business_update SET syncStatus = 'SYNCED' WHERE syncStatus = 'LOCAL'")
+    @Query("UPDATE business_update SET syncStatus = 'SYNCED' WHERE debtorId IN (SELECT id FROM debtor WHERE activeAssignment = 1) AND syncStatus = 'LOCAL'")
     suspend fun markAllSynced(): Int
 }

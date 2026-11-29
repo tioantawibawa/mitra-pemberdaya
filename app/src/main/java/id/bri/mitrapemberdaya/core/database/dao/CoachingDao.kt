@@ -12,6 +12,15 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CoachingDao {
+    @androidx.room.Upsert suspend fun mergeModule(item: CoachingModuleEntity)
+    @androidx.room.Upsert suspend fun mergeStep(item: CoachingStepEntity)
+
+    @androidx.room.Upsert suspend fun merge(item: CoachingProgressEntity)
+    @Query("SELECT * FROM coaching_progress WHERE debtorId IN (SELECT id FROM debtor WHERE activeAssignment = 1) AND syncStatus = 'LOCAL'")
+    suspend fun pending(): List<CoachingProgressEntity>
+    @Query("UPDATE coaching_progress SET syncStatus = 'SYNCED' WHERE id = :id AND updatedAt = :version")
+    suspend fun acknowledge(id: Long, version: Long)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertModules(modules: List<CoachingModuleEntity>): List<Long>
 
@@ -45,9 +54,9 @@ interface CoachingDao {
     @Query("SELECT COUNT(*) FROM coaching_module")
     suspend fun moduleCount(): Int
 
-    @Query("SELECT COUNT(*) FROM coaching_progress WHERE syncStatus = 'LOCAL'")
+    @Query("SELECT COUNT(*) FROM coaching_progress WHERE debtorId IN (SELECT id FROM debtor WHERE activeAssignment = 1) AND syncStatus = 'LOCAL'")
     fun observeLocalProgressCount(): Flow<Int>
 
-    @Query("UPDATE coaching_progress SET syncStatus = 'SYNCED' WHERE syncStatus = 'LOCAL'")
+    @Query("UPDATE coaching_progress SET syncStatus = 'SYNCED' WHERE debtorId IN (SELECT id FROM debtor WHERE activeAssignment = 1) AND syncStatus = 'LOCAL'")
     suspend fun markProgressSynced(): Int
 }

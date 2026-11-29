@@ -20,8 +20,10 @@ import javax.inject.Inject
 data class ProfileUiState(
     val partner: PartnerEntity? = null,
     val pendingSync: Int = 0,
+    val suspendedPending: Int = 0,
     val syncing: Boolean = false,
     val loading: Boolean = true,
+    val error: String? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -31,21 +33,32 @@ class ProfileViewModel @Inject constructor(
     prefs: AppPreferences,
 ) : ViewModel() {
 
+    private val syncing = kotlinx.coroutines.flow.MutableStateFlow(false)
+    private val error = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     private val partnerIdFlow = prefs.loggedInPartnerIdFlow.map { it ?: 1L }
 
     val uiState: StateFlow<ProfileUiState> = partnerIdFlow.flatMapLatest { partnerId ->
         combine(
             repository.observePartner(partnerId),
             repository.observePendingSyncCount(),
-        ) { partner, pending ->
-            ProfileUiState(partner = partner, pendingSync = pending, loading = false)
+            syncing,
+            error,
+            repository.observeSuspendedPendingCount(),
+        ) { partner, pending, busy, failure, suspended ->
+            ProfileUiState(partner = partner, pendingSync = pending, syncing = busy, error = failure, suspendedPending = suspended, loading = false)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileUiState())
 
     fun sync(onDone: (SyncSummary) -> Unit) {
+        if (syncing.value) return
+        syncing.value = true
+        error.value = null
         viewModelScope.launch {
-            val summary = repository.syncLocalRecords()
-            onDone(summary)
+            try { onDone(repository.syncLocalRecords()) }
+            catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                error.value = if (e is IllegalStateException) e.message else "Belum terkirim. Periksa koneksi atau masuk kembali; catatan tetap tersimpan."
+            } finally { syncing.value = false }
         }
     }
 }

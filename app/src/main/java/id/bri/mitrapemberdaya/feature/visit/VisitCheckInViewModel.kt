@@ -86,7 +86,7 @@ class VisitCheckInViewModel @Inject constructor(
                     lng = point?.lng,
                     photoPath = _uiState.value.photoPath,
                     note = _uiState.value.note.ifBlank { null },
-                    verified = point != null, // MVP: verified jika ada koordinat (docs/03)
+                    verified = false, // GPS adalah bukti lokasi; persetujuan dilakukan supervisor.
                 ),
             )
             refreshDebtorStatus(debtorId)

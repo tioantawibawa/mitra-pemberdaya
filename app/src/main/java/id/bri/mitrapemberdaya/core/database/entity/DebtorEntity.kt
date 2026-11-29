@@ -1,5 +1,6 @@
 package id.bri.mitrapemberdaya.core.database.entity
 
+import kotlinx.serialization.Serializable
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -12,6 +13,7 @@ import id.bri.mitrapemberdaya.core.model.SyncStatus
  * Debitur Binaan — docs/03-data-model.md §1 (debtor).
  * [status] & [graduationScore] bersifat derived; di-refresh oleh use case (PRD §5).
  */
+@Serializable
 @Entity(
     tableName = "debtor",
     foreignKeys = [
@@ -39,6 +41,10 @@ data class DebtorEntity(
     val status: StatusDebitur = StatusDebitur.SEHAT,
     val graduationScore: Int = 0,
     val recommendedAt: Long? = null,
+    val activeAssignment: Boolean = true,
+    val graduationStage: String = "NONE",
+    val graduatedAt: Long? = null,
+    val paymentConfirmedPeriod: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
     val syncStatus: SyncStatus = SyncStatus.LOCAL,

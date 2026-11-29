@@ -1,0 +1,802 @@
+{
+  "partners": [
+    {
+      "id": 1,
+      "name": "Mitra Demo Satu",
+      "type": "AGEN_PEMBERDAYA",
+      "region": "Wilayah Demo",
+      "phone": "",
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    }
+  ],
+  "debtors": [
+    {
+      "id": 1,
+      "partnerId": 1,
+      "name": "Pemilik Demo 1",
+      "businessName": "Usaha Demo 1",
+      "businessType": "WARUNG",
+      "loanProduct": "Program Demo",
+      "plafon": 10000000,
+      "disbursedAt": 1785590741071,
+      "address": "Alamat simulasi",
+      "lat": -6.2,
+      "lng": 106.8,
+      "status": "SINYAL",
+      "graduationScore": 10,
+      "graduationStage": "NONE",
+      "recommendedAt": null,
+      "graduatedAt": null,
+      "paymentConfirmedPeriod": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 2,
+      "partnerId": 1,
+      "name": "Pemilik Demo 2",
+      "businessName": "Usaha Demo 2",
+      "businessType": "WARUNG",
+      "loanProduct": "Program Demo",
+      "plafon": 10000000,
+      "disbursedAt": 1785590741071,
+      "address": "Alamat simulasi",
+      "lat": -6.2,
+      "lng": 106.8,
+      "status": "SINYAL",
+      "graduationScore": 80,
+      "graduationStage": "NONE",
+      "recommendedAt": null,
+      "graduatedAt": null,
+      "paymentConfirmedPeriod": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 3,
+      "partnerId": 1,
+      "name": "Pemilik Demo 3",
+      "businessName": "Usaha Demo 3",
+      "businessType": "WARUNG",
+      "loanProduct": "Program Demo",
+      "plafon": 10000000,
+      "disbursedAt": 1785590741071,
+      "address": "Alamat simulasi",
+      "lat": -6.2,
+      "lng": 106.8,
+      "status": "SINYAL",
+      "graduationScore": 40,
+      "graduationStage": "NONE",
+      "recommendedAt": null,
+      "graduatedAt": null,
+      "paymentConfirmedPeriod": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 4,
+      "partnerId": 1,
+      "name": "Pemilik Demo 4",
+      "businessName": "Usaha Demo 4",
+      "businessType": "WARUNG",
+      "loanProduct": "Program Demo",
+      "plafon": 10000000,
+      "disbursedAt": 1785590741071,
+      "address": "Alamat simulasi",
+      "lat": -6.2,
+      "lng": 106.8,
+      "status": "SINYAL",
+      "graduationScore": 40,
+      "graduationStage": "NONE",
+      "recommendedAt": null,
+      "graduatedAt": null,
+      "paymentConfirmedPeriod": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    }
+  ],
+  "modules": [
+    {
+      "id": 1,
+      "title": "Pencatatan usaha",
+      "orderIndex": 1
+    },
+    {
+      "id": 2,
+      "title": "Pemisahan keuangan",
+      "orderIndex": 2
+    },
+    {
+      "id": 3,
+      "title": "Legalitas usaha",
+      "orderIndex": 3
+    },
+    {
+      "id": 4,
+      "title": "Akses pasar",
+      "orderIndex": 4
+    }
+  ],
+  "steps": [
+    {
+      "id": 1,
+      "moduleId": 1,
+      "title": "Kenali kebutuhan",
+      "orderIndex": 1
+    },
+    {
+      "id": 10,
+      "moduleId": 4,
+      "title": "Kenali kebutuhan",
+      "orderIndex": 1
+    },
+    {
+      "id": 11,
+      "moduleId": 4,
+      "title": "Lakukan pendampingan",
+      "orderIndex": 2
+    },
+    {
+      "id": 12,
+      "moduleId": 4,
+      "title": "Periksa hasil",
+      "orderIndex": 3
+    },
+    {
+      "id": 2,
+      "moduleId": 1,
+      "title": "Lakukan pendampingan",
+      "orderIndex": 2
+    },
+    {
+      "id": 3,
+      "moduleId": 1,
+      "title": "Periksa hasil",
+      "orderIndex": 3
+    },
+    {
+      "id": 4,
+      "moduleId": 2,
+      "title": "Kenali kebutuhan",
+      "orderIndex": 1
+    },
+    {
+      "id": 5,
+      "moduleId": 2,
+      "title": "Lakukan pendampingan",
+      "orderIndex": 2
+    },
+    {
+      "id": 6,
+      "moduleId": 2,
+      "title": "Periksa hasil",
+      "orderIndex": 3
+    },
+    {
+      "id": 7,
+      "moduleId": 3,
+      "title": "Kenali kebutuhan",
+      "orderIndex": 1
+    },
+    {
+      "id": 8,
+      "moduleId": 3,
+      "title": "Lakukan pendampingan",
+      "orderIndex": 2
+    },
+    {
+      "id": 9,
+      "moduleId": 3,
+      "title": "Periksa hasil",
+      "orderIndex": 3
+    }
+  ],
+  "visits": [],
+  "updates": [
+    {
+      "id": 101,
+      "debtorId": 1,
+      "periodMonth": "2026-11",
+      "revenue": 4000000,
+      "cost": 3000000,
+      "employees": 1,
+      "condition": "TURUN",
+      "note": "",
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 102,
+      "debtorId": 1,
+      "periodMonth": "2026-10",
+      "revenue": 8000000,
+      "cost": 3000000,
+      "employees": 1,
+      "condition": "TURUN",
+      "note": "",
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 103,
+      "debtorId": 1,
+      "periodMonth": "2026-09",
+      "revenue": 8000000,
+      "cost": 3000000,
+      "employees": 1,
+      "condition": "TURUN",
+      "note": "",
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 201,
+      "debtorId": 2,
+      "periodMonth": "2026-11",
+      "revenue": 8000000,
+      "cost": 3000000,
+      "employees": 1,
+      "condition": "NAIK",
+      "note": "",
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 202,
+      "debtorId": 2,
+      "periodMonth": "2026-10",
+      "revenue": 8000000,
+      "cost": 3000000,
+      "employees": 1,
+      "condition": "NAIK",
+      "note": "",
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 203,
+      "debtorId": 2,
+      "periodMonth": "2026-09",
+      "revenue": 8000000,
+      "cost": 3000000,
+      "employees": 1,
+      "condition": "NAIK",
+      "note": "",
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 301,
+      "debtorId": 3,
+      "periodMonth": "2026-11",
+      "revenue": 8000000,
+      "cost": 3000000,
+      "employees": 1,
+      "condition": "NAIK",
+      "note": "",
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 302,
+      "debtorId": 3,
+      "periodMonth": "2026-10",
+      "revenue": 8000000,
+      "cost": 3000000,
+      "employees": 1,
+      "condition": "NAIK",
+      "note": "",
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 303,
+      "debtorId": 3,
+      "periodMonth": "2026-09",
+      "revenue": 8000000,
+      "cost": 3000000,
+      "employees": 1,
+      "condition": "NAIK",
+      "note": "",
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 401,
+      "debtorId": 4,
+      "periodMonth": "2026-11",
+      "revenue": 8000000,
+      "cost": 3000000,
+      "employees": 1,
+      "condition": "NAIK",
+      "note": "",
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 402,
+      "debtorId": 4,
+      "periodMonth": "2026-10",
+      "revenue": 8000000,
+      "cost": 3000000,
+      "employees": 1,
+      "condition": "NAIK",
+      "note": "",
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 403,
+      "debtorId": 4,
+      "periodMonth": "2026-09",
+      "revenue": 8000000,
+      "cost": 3000000,
+      "employees": 1,
+      "condition": "NAIK",
+      "note": "",
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    }
+  ],
+  "progress": [
+    {
+      "id": 101,
+      "debtorId": 1,
+      "stepId": 1,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 110,
+      "debtorId": 1,
+      "stepId": 10,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 111,
+      "debtorId": 1,
+      "stepId": 11,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 112,
+      "debtorId": 1,
+      "stepId": 12,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 102,
+      "debtorId": 1,
+      "stepId": 2,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 103,
+      "debtorId": 1,
+      "stepId": 3,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 104,
+      "debtorId": 1,
+      "stepId": 4,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 105,
+      "debtorId": 1,
+      "stepId": 5,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 106,
+      "debtorId": 1,
+      "stepId": 6,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 107,
+      "debtorId": 1,
+      "stepId": 7,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 108,
+      "debtorId": 1,
+      "stepId": 8,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 109,
+      "debtorId": 1,
+      "stepId": 9,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 201,
+      "debtorId": 2,
+      "stepId": 1,
+      "completedAt": 1795958741071,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 210,
+      "debtorId": 2,
+      "stepId": 10,
+      "completedAt": 1795958741071,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 211,
+      "debtorId": 2,
+      "stepId": 11,
+      "completedAt": 1795958741071,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 212,
+      "debtorId": 2,
+      "stepId": 12,
+      "completedAt": 1795958741071,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 202,
+      "debtorId": 2,
+      "stepId": 2,
+      "completedAt": 1795958741071,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 203,
+      "debtorId": 2,
+      "stepId": 3,
+      "completedAt": 1795958741071,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 204,
+      "debtorId": 2,
+      "stepId": 4,
+      "completedAt": 1795958741071,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 205,
+      "debtorId": 2,
+      "stepId": 5,
+      "completedAt": 1795958741071,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 206,
+      "debtorId": 2,
+      "stepId": 6,
+      "completedAt": 1795958741071,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 207,
+      "debtorId": 2,
+      "stepId": 7,
+      "completedAt": 1795958741071,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 208,
+      "debtorId": 2,
+      "stepId": 8,
+      "completedAt": 1795958741071,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 209,
+      "debtorId": 2,
+      "stepId": 9,
+      "completedAt": 1795958741071,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 301,
+      "debtorId": 3,
+      "stepId": 1,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 310,
+      "debtorId": 3,
+      "stepId": 10,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 311,
+      "debtorId": 3,
+      "stepId": 11,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 312,
+      "debtorId": 3,
+      "stepId": 12,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 302,
+      "debtorId": 3,
+      "stepId": 2,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 303,
+      "debtorId": 3,
+      "stepId": 3,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 304,
+      "debtorId": 3,
+      "stepId": 4,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 305,
+      "debtorId": 3,
+      "stepId": 5,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 306,
+      "debtorId": 3,
+      "stepId": 6,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 307,
+      "debtorId": 3,
+      "stepId": 7,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 308,
+      "debtorId": 3,
+      "stepId": 8,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 309,
+      "debtorId": 3,
+      "stepId": 9,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 401,
+      "debtorId": 4,
+      "stepId": 1,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 410,
+      "debtorId": 4,
+      "stepId": 10,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 411,
+      "debtorId": 4,
+      "stepId": 11,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 412,
+      "debtorId": 4,
+      "stepId": 12,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 402,
+      "debtorId": 4,
+      "stepId": 2,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 403,
+      "debtorId": 4,
+      "stepId": 3,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 404,
+      "debtorId": 4,
+      "stepId": 4,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 405,
+      "debtorId": 4,
+      "stepId": 5,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 406,
+      "debtorId": 4,
+      "stepId": 6,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 407,
+      "debtorId": 4,
+      "stepId": 7,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 408,
+      "debtorId": 4,
+      "stepId": 8,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    },
+    {
+      "id": 409,
+      "debtorId": 4,
+      "stepId": 9,
+      "completedAt": null,
+      "createdAt": 1795958741071,
+      "updatedAt": 1795958741071,
+      "syncStatus": "SYNCED"
+    }
+  ],
+  "followUps": [],
+  "settings": {
+    "programName": "Pilot Pemberdayaan Usaha",
+    "baseMonthlyPrice": 0,
+    "includedPartners": 10,
+    "extraPartnerPrice": 0
+  },
+  "role": "partner",
+  "serverTime": 1795958741074
+}

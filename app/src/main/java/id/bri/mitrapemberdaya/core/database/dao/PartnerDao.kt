@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PartnerDao {
+    @androidx.room.Upsert suspend fun merge(item: PartnerEntity)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(partner: PartnerEntity): Long
 

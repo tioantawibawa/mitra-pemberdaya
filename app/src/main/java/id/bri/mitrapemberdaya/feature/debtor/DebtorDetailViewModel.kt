@@ -42,7 +42,7 @@ class DebtorDetailViewModel @Inject constructor(
         repository.observeProgress(debtorId),
     ) { debtor, visits, updates, steps, progress ->
         val now = System.currentTimeMillis()
-        val visits90 = visits.count { now - it.visitedAt <= 90 * DomainRules.DAY_MS }
+        val visits90 = visits.count { it.visitedAt <= now && now - it.visitedAt <= 90 * DomainRules.DAY_MS }
         val breakdown = DomainRules.scoreBreakdown(
             completedSteps = progress.count { it.completedAt != null },
             totalSteps = steps.size,
@@ -60,10 +60,15 @@ class DebtorDetailViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DebtorDetailUiState())
 
     /** F7: rekomendasikan pre-assessment graduasi (simulasi kirim). */
-    fun recommend(onDone: () -> Unit) {
+    fun recommend(onDone: (String) -> Unit) {
         viewModelScope.launch {
-            repository.recommendDebtor(debtorId)
-            onDone()
+            try {
+                repository.recommendDebtor(debtorId)
+                onDone("Rekomendasi tersimpan; menunggu pengiriman dan peninjauan supervisor")
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                onDone("Rekomendasi belum tersimpan. Periksa kembali skor dan tahap graduasi.")
+            }
         }
     }
 }

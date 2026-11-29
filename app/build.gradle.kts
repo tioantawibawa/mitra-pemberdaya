@@ -10,13 +10,20 @@ plugins {
 android {
     namespace = "id.bri.mitrapemberdaya"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
+    val pilotUrl = providers.gradleProperty("mitraApiUrl").orElse("").get()
+    require(pilotUrl.isEmpty() || pilotUrl.startsWith("https://") || pilotUrl.startsWith("http://10.0.2.2:") || pilotUrl.startsWith("http://127.0.0.1:")) {
+        "mitraApiUrl harus HTTPS, atau loopback untuk pengujian lokal."
+    }
+    require(!pilotUrl.contains('"') && !pilotUrl.contains('\\') && !pilotUrl.contains('\n'))
     defaultConfig {
+        buildConfigField("String", "PILOT_API_URL", "\"$pilotUrl\"")
         applicationId = "id.bri.mitrapemberdaya"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0-pilot"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
@@ -43,6 +50,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {

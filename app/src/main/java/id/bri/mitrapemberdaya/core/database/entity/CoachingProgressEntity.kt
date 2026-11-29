@@ -1,5 +1,6 @@
 package id.bri.mitrapemberdaya.core.database.entity
 
+import kotlinx.serialization.Serializable
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -10,6 +11,7 @@ import id.bri.mitrapemberdaya.core.model.SyncStatus
  * Progres modul per debitur — docs/03-data-model.md §1 (coaching_progress).
  * [completedAt] null = belum diselesaikan.
  */
+@Serializable
 @Entity(
     tableName = "coaching_progress",
     foreignKeys = [

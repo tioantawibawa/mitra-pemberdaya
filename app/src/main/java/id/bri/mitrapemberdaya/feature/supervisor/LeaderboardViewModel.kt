@@ -27,6 +27,11 @@ data class LeaderboardUiState(
     val loading: Boolean = true,
 )
 
+private fun currentQuarter(): String {
+    val c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Jakarta"))
+    return "${c.get(java.util.Calendar.YEAR)}-Q${c.get(java.util.Calendar.MONTH) / 3 + 1}"
+}
+
 @HiltViewModel
 class LeaderboardViewModel @Inject constructor(
     repository: MitraRepository,
@@ -40,8 +45,8 @@ class LeaderboardViewModel @Inject constructor(
         val rows = partners.map { partner ->
             val debtors = byPartner[partner.id].orEmpty()
             val binaan = debtors.size
-            val lancar = debtors.count { it.status == StatusDebitur.SEHAT }
-            val graduasi = debtors.count { it.recommendedAt != null }
+            val lancar = debtors.count { it.paymentConfirmedPeriod == currentQuarter() }
+            val graduasi = debtors.count { it.graduationStage == "GRADUATED" }
             // Outcome per rupiah fee (mock): nilai outcome / fee proxy (binaan × fee lancar).
             val outcomeValue = DomainRules.SUCCESS_GRADUASI * graduasi + DomainRules.SUCCESS_LANCAR * lancar
             val feeProxy = maxOf(1, binaan) * DomainRules.SUCCESS_LANCAR

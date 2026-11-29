@@ -25,6 +25,8 @@ data class BerandaUiState(
     val kunjunganBulanIni: Int = 0,
     val proyeksiInsentif: Long = 0,
     val loading: Boolean = true,
+    val pendingSync: Int = 0,
+    val followUps: List<id.bri.mitrapemberdaya.core.database.entity.FollowUpEntity> = emptyList(),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -36,7 +38,7 @@ class BerandaViewModel @Inject constructor(
 
     private val partnerIdFlow = prefs.loggedInPartnerIdFlow.map { it ?: 1L }
 
-    val uiState: StateFlow<BerandaUiState> = partnerIdFlow.flatMapLatest { partnerId ->
+    private val baseState: kotlinx.coroutines.flow.Flow<BerandaUiState> = partnerIdFlow.flatMapLatest { partnerId ->
         val monthStart = startOfMonthMillis()
         val quarter = currentQuarter()
         combine(
@@ -57,9 +59,13 @@ class BerandaViewModel @Inject constructor(
                 loading = false,
             )
         }
+    }
+    val uiState: StateFlow<BerandaUiState> = combine(baseState, partnerIdFlow.flatMapLatest { repository.observeFollowUps(it) },
+        repository.observePendingSyncCount()) { base, plans, pending ->
+        base.copy(followUps = plans, pendingSync = pending)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BerandaUiState())
 
-    private fun startOfMonthMillis(): Long = Calendar.getInstance().apply {
+    private fun startOfMonthMillis(): Long = Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Jakarta")).apply {
         set(Calendar.DAY_OF_MONTH, 1)
         set(Calendar.HOUR_OF_DAY, 0)
         set(Calendar.MINUTE, 0)
@@ -68,7 +74,7 @@ class BerandaViewModel @Inject constructor(
     }.timeInMillis
 
     private fun currentQuarter(): String {
-        val cal = Calendar.getInstance()
+        val cal = Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Jakarta"))
         val year = cal.get(Calendar.YEAR)
         val q = cal.get(Calendar.MONTH) / 3 + 1
         return "$year-Q$q"

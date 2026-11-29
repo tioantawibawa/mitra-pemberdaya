@@ -1,5 +1,9 @@
 package id.bri.mitrapemberdaya.core.database
 
+import id.bri.mitrapemberdaya.core.database.dao.FollowUpDao
+import id.bri.mitrapemberdaya.core.database.entity.FollowUpEntity
+import id.bri.mitrapemberdaya.core.database.entity.BusinessDraftEntity
+import id.bri.mitrapemberdaya.core.database.dao.BusinessDraftDao
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
@@ -20,6 +24,8 @@ import id.bri.mitrapemberdaya.core.database.entity.VisitEntity
 
 @Database(
     entities = [
+        BusinessDraftEntity::class,
+        FollowUpEntity::class,
         PartnerEntity::class,
         DebtorEntity::class,
         VisitEntity::class,
@@ -29,11 +35,13 @@ import id.bri.mitrapemberdaya.core.database.entity.VisitEntity
         CoachingProgressEntity::class,
         IncentiveLedgerEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
+    abstract fun businessDraftDao(): BusinessDraftDao
+    abstract fun followUpDao(): FollowUpDao
     abstract fun partnerDao(): PartnerDao
     abstract fun debtorDao(): DebtorDao
     abstract fun visitDao(): VisitDao

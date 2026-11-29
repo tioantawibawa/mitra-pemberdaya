@@ -80,8 +80,11 @@ fun MitraNavHost(
             VisitCheckInScreen(
                 onBack = { navController.popBackStack() },
                 onSaved = {
-                    showMessage("Kunjungan tersimpan")
-                    navController.popBackStack()
+                    showMessage("Kunjungan tersimpan di perangkat. Lanjutkan pencatatan usaha.")
+                    val debtorId = navController.currentBackStackEntry?.arguments?.getLong(Screen.ARG_DEBTOR_ID) ?: 0L
+                    navController.navigate(Screen.BusinessUpdate.createRoute(debtorId)) {
+                        popUpTo(Screen.VisitCheckIn.route) { inclusive = true }
+                    }
                 },
             )
         }

@@ -9,6 +9,12 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface VisitDao {
+    @androidx.room.Upsert suspend fun merge(item: VisitEntity)
+    @Query("SELECT * FROM visit WHERE debtorId IN (SELECT id FROM debtor WHERE activeAssignment = 1) AND syncStatus = 'LOCAL'")
+    suspend fun pending(): List<VisitEntity>
+    @Query("UPDATE visit SET syncStatus = 'SYNCED' WHERE id = :id AND updatedAt = :version")
+    suspend fun acknowledge(id: Long, version: Long)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(visit: VisitEntity): Long
 
@@ -39,9 +45,9 @@ interface VisitDao {
     @Query("SELECT * FROM visit WHERE partnerId = :partnerId ORDER BY visitedAt DESC")
     fun observeByPartner(partnerId: Long): Flow<List<VisitEntity>>
 
-    @Query("SELECT COUNT(*) FROM visit WHERE syncStatus = 'LOCAL'")
+    @Query("SELECT COUNT(*) FROM visit WHERE debtorId IN (SELECT id FROM debtor WHERE activeAssignment = 1) AND syncStatus = 'LOCAL'")
     fun observeLocalCount(): Flow<Int>
 
-    @Query("UPDATE visit SET syncStatus = 'SYNCED' WHERE syncStatus = 'LOCAL'")
+    @Query("UPDATE visit SET syncStatus = 'SYNCED' WHERE debtorId IN (SELECT id FROM debtor WHERE activeAssignment = 1) AND syncStatus = 'LOCAL'")
     suspend fun markAllSynced(): Int
 }

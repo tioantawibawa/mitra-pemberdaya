@@ -1,5 +1,6 @@
 package id.bri.mitrapemberdaya.core.database.entity
 
+import kotlinx.serialization.Serializable
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -7,6 +8,7 @@ import androidx.room.PrimaryKey
 import id.bri.mitrapemberdaya.core.model.SyncStatus
 
 /** Kunjungan — docs/03-data-model.md §1 (visit). MVP: [verified] = true bila ada koordinat. */
+@Serializable
 @Entity(
     tableName = "visit",
     foreignKeys = [

@@ -1,4 +1,24 @@
-# Mitra Pemberdaya — Paket Spesifikasi Aplikasi Android
+# Mitra Pemberdaya — Pilot Operasional
+
+Versi ini menambah Tugas Hari Ini, tindak lanjut persisten, draf usaha, autentikasi dan sinkronisasi server, serta dashboard supervisor. Rekomendasi graduasi dan kondisi usaha kini dipisahkan dari hasil graduasi dan pembayaran yang dikonfirmasi lembaga.
+
+**Panduan menjalankan, konfigurasi server/Android, skenario uji, dan batas kesiapan komersial: [docs/07-pilot-operations.md](docs/07-pilot-operations.md).**
+
+```bash
+python -m unittest discover -s server/tests -v
+node --check server/static/app.js
+./gradlew testDebugUnitTest assembleDebug
+```
+
+Implementasi ini untuk validasi pilot dengan data simulasi. Enkripsi database, deployment produksi, integrasi sumber data lembaga dan penagihan otomatis masih perlu diselesaikan sebelum operasional dengan data nyata.
+
+---
+
+## Riwayat spesifikasi prototipe
+
+Bagian berikut mendokumentasikan baseline hackathon; status fitur terbaru mengikuti panduan pilot di atas.
+
+### Paket Spesifikasi Aplikasi Android
 
 Paket ini berisi seluruh kebutuhan untuk membangun prototipe aplikasi **Mitra Pemberdaya**
 (platform pembinaan debitur mikro pasca-pencairan oleh mitra eksternal) bersama Claude Code.

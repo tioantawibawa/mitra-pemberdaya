@@ -90,17 +90,17 @@ fun IncentiveDashboardScreen(
                 )
                 MoneyRow(
                     label = "Fee Kunjungan",
-                    sub = "${state.verifiedVisitBasis} kunjungan terverifikasi",
+                    sub = "${state.verifiedVisitBasis} kunjungan disetujui supervisor",
                     amount = s.feeKunjungan,
                 )
                 MoneyRow(
                     label = "Success — Graduasi",
-                    sub = "${state.graduatedCount} debitur direkomendasikan",
+                    sub = "${state.graduatedCount} graduasi terkonfirmasi",
                     amount = s.successGraduasi,
                 )
                 MoneyRow(
                     label = "Success — Tetap Lancar",
-                    sub = "${state.lancarCount} debitur lancar",
+                    sub = "${state.lancarCount} dikonfirmasi lembaga",
                     amount = s.successLancar,
                 )
                 if (s.penalti > 0) {
@@ -127,7 +127,7 @@ fun IncentiveDashboardScreen(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = "• Fee dasar: Rp25.000 × kunjungan terverifikasi (maks 2/debitur/bulan)\n" +
+                    text = "• Fee dasar: Rp25.000 × kunjungan disetujui supervisor (maks 2/debitur/bulan)\n" +
                         "• Success fee: Rp100.000 × debitur graduasi + Rp50.000 × debitur tetap lancar\n" +
                         "• Penalti: success fee dipotong 50% bila >10% kohort SINYAL tanpa tindak lanjut",
                     style = MaterialTheme.typography.bodyMedium,
@@ -135,7 +135,7 @@ fun IncentiveDashboardScreen(
                     modifier = Modifier.padding(top = 6.dp),
                 )
                 Text(
-                    text = "Mitra dibayar mengikuti outcome — transparan dan dapat diaudit.",
+                    text = "Estimasi insentif; pembayaran mengikuti persetujuan lembaga.",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.tertiary,
