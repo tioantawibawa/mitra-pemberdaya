@@ -10,7 +10,14 @@ import id.bri.mitrapemberdaya.core.model.BusinessCondition
 import id.bri.mitrapemberdaya.core.repository.MitraRepository
 import id.bri.mitrapemberdaya.core.ui.periodeBulanIni
 import id.bri.mitrapemberdaya.navigation.Screen
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.MutableStateFlow
+import id.bri.mitrapemberdaya.core.database.entity.BusinessDraftEntity
+import id.bri.mitrapemberdaya.core.database.dao.BusinessDraftDao
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -26,14 +33,18 @@ data class BusinessFormState(
     val condition: BusinessCondition = BusinessCondition.STABIL,
     val note: String = "",
     val saving: Boolean = false,
+    val error: String? = null,
+    val restored: Boolean = false,
 ) {
-    val revenueValid: Boolean get() = (revenue.toLongOrNull() ?: 0L) > 0L
-    val costValid: Boolean get() = (cost.toLongOrNull() ?: 0L) > 0L
-    val canSave: Boolean get() = revenueValid && costValid && !saving
+    val revenueValid: Boolean get() = revenue.toLongOrNull()?.let { it >= 0 } == true
+    val costValid: Boolean get() = cost.toLongOrNull()?.let { it >= 0 } == true
+    val canSave: Boolean get() = revenueValid && costValid && employees.toIntOrNull()?.let { it >= 0 } == true && !saving
 }
 
+@OptIn(FlowPreview::class)
 @HiltViewModel
 class BusinessUpdateViewModel @Inject constructor(
+    private val drafts: BusinessDraftDao,
     private val repository: MitraRepository,
     private val refreshDebtorStatus: RefreshDebtorStatusUseCase,
     savedStateHandle: SavedStateHandle,
@@ -49,6 +60,20 @@ class BusinessUpdateViewModel @Inject constructor(
             repository.getDebtor(debtorId)?.let { debtor ->
                 _state.update { it.copy(debtorName = debtor.businessName) }
             }
+            repository.getBusinessUpdates(debtorId).firstOrNull { it.periodMonth == _state.value.periodMonth }?.let { previous ->
+                _state.update { it.copy(revenue = previous.revenue.toString(), cost = previous.cost.toString(),
+                    employees = previous.employees.toString(), condition = previous.condition, note = previous.note.orEmpty()) }
+            }
+            drafts.get(debtorId)?.let { draft ->
+                _state.update { it.copy(periodMonth = draft.periodMonth, revenue = draft.revenue, cost = draft.cost,
+                    employees = draft.employees, condition = BusinessCondition.valueOf(draft.condition), note = draft.note, restored = true) }
+            }
+            _state.drop(1).debounce(400).collect { form ->
+                if (!form.saving) try {
+                    drafts.save(BusinessDraftEntity(debtorId, form.periodMonth, form.revenue, form.cost,
+                        form.employees, form.condition.name, form.note))
+                } catch (e: Exception) { if (e is CancellationException) throw e }
+            }
         }
     }
 
@@ -63,6 +88,7 @@ class BusinessUpdateViewModel @Inject constructor(
         if (!s.canSave) return
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
+            try {
             repository.addBusinessUpdate(
                 BusinessUpdateEntity(
                     debtorId = debtorId,
@@ -75,7 +101,12 @@ class BusinessUpdateViewModel @Inject constructor(
                 ),
             )
             refreshDebtorStatus(debtorId)
+            drafts.delete(debtorId)
             onSaved()
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                _state.update { it.copy(saving = false, error = "Belum tersimpan. Silakan coba lagi.") }
+            }
         }
     }
 }

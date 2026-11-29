@@ -150,7 +150,7 @@ class SeedDataInitializer @Inject constructor(
             seed.visitDaysAgo.map { d ->
                 VisitEntity(
                     debtorId = seed.id, partnerId = partnerId, visitedAt = daysAgo(d),
-                    lat = seed.lat, lng = seed.lng, verified = seed.lat != null,
+                    lat = seed.lat, lng = seed.lng, verified = false,
                     note = "Kunjungan pembinaan rutin",
                 )
             },

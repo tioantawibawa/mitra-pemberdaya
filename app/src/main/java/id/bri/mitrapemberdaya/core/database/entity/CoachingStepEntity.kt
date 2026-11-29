@@ -1,11 +1,13 @@
 package id.bri.mitrapemberdaya.core.database.entity
 
+import kotlinx.serialization.Serializable
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /** Langkah dalam modul — docs/03-data-model.md §1 (coaching_step). 3 langkah per modul. */
+@Serializable
 @Entity(
     tableName = "coaching_step",
     foreignKeys = [

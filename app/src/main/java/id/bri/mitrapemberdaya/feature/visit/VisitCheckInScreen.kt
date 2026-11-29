@@ -138,7 +138,7 @@ fun VisitCheckInScreen(
                 enabled = !state.saving,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(if (state.saving) "Menyimpan…" else "Simpan Kunjungan")
+                Text(if (state.saving) "Menyimpan…" else "Simpan dan catat perkembangan")
             }
         }
     }

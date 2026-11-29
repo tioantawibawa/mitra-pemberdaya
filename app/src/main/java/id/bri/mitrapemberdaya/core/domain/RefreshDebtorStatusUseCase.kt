@@ -61,7 +61,7 @@ class RefreshDebtorStatusUseCase @Inject constructor(
         ): DerivedStatus {
             val conditions = updatesNewestFirst.map { it.second }
             val revenues = updatesNewestFirst.map { it.first }
-            val visits90 = visitTimestamps.count { now - it <= 90 * DomainRules.DAY_MS }
+            val visits90 = visitTimestamps.count { it <= now && now - it <= 90 * DomainRules.DAY_MS }
             val lastVisitAt = visitTimestamps.maxOrNull()
             val daysSince = DomainRules.daysSince(lastVisitAt, now)
 

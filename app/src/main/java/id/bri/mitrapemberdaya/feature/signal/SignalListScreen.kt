@@ -57,7 +57,7 @@ fun SignalListScreen(
     if (state.items.isEmpty()) {
         EmptyState(
             icon = Icons.Filled.Warning,
-            text = "Tidak ada sinyal — kohort binaan Anda sehat 🎉",
+            text = "Tidak ada sinyal usaha yang perlu ditindaklanjuti saat ini.",
             modifier = modifier.fillMaxSize(),
         )
         return
@@ -88,6 +88,7 @@ fun SignalListScreen(
 }
 
 private fun signalReasons(signals: EarlySignals): List<String> = buildList {
+    if (signals.neverVisited) add("Belum pernah dikunjungi")
     signals.revenueDropPercent?.let { add("Omzet turun $it%") }
     signals.daysWithoutVisit?.let { add("$it hari tanpa kunjungan") }
     if (signals.decliningTwice) add("Kondisi usaha menurun 2x berturut")

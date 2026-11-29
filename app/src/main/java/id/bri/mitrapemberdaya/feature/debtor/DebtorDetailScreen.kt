@@ -111,7 +111,7 @@ fun DebtorDetailScreen(
                         onUpdateBusiness = onUpdateBusiness,
                         onOpenModules = onOpenModules,
                         onRecommend = {
-                            viewModel.recommend { showMessage("Rekomendasi terkirim (simulasi)") }
+                            viewModel.recommend(showMessage)
                         },
                     )
                     1 -> KunjunganTab(state.visits)
@@ -165,6 +165,16 @@ private fun RingkasanTab(
                 InfoRow("Alamat", debtor.address)
             }
         }
+
+        id.bri.mitrapemberdaya.feature.followup.FollowUpPanel()
+
+        InfoRow("Tahap graduasi", when (debtor.graduationStage) {
+            "RECOMMENDED" -> "Direkomendasikan"
+            "REVIEWED" -> "Sudah ditinjau"
+            "APPROVED" -> "Disetujui"
+            "GRADUATED" -> "Graduasi terkonfirmasi"
+            else -> "Belum direkomendasikan"
+        })
 
         // Kartu skor graduasi
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
@@ -355,7 +365,7 @@ private fun KunjunganTab(visits: List<VisitEntity>) {
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = if (verified) "Lokasi terverifikasi" else "Tanpa lokasi",
+                            text = if (verified) "Kunjungan disetujui supervisor" else if (visit.lat != null) "GPS tercatat · menunggu pemeriksaan" else "Tanpa lokasi · menunggu pemeriksaan",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

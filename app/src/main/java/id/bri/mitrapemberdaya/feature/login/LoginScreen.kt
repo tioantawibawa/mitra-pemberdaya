@@ -58,7 +58,15 @@ fun LoginScreen(
             modifier = Modifier.padding(top = 4.dp, bottom = 32.dp),
         )
 
-        ExposedDropdownMenuBox(
+        if (state.serverConfigured) {
+            OutlinedTextField(value = state.remote.email, onValueChange = viewModel::email,
+                label = { Text("Email lembaga") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email))
+            OutlinedTextField(value = state.remote.password, onValueChange = viewModel::password,
+                label = { Text("Password") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
+            state.remote.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
+        } else ExposedDropdownMenuBox(
             expanded = expanded,
             onExpandedChange = { expanded = it },
             modifier = Modifier.fillMaxWidth(),
@@ -91,16 +99,19 @@ fun LoginScreen(
 
         Button(
             onClick = { viewModel.login(onLoginSuccess) },
-            enabled = state.selectedPartnerId != null,
+            enabled = !state.remote.busy && (if (state.serverConfigured) state.remote.email.isNotBlank() && state.remote.password.isNotBlank() else state.selectedPartnerId != null),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 20.dp),
         ) {
-            Text("Masuk")
+            Text(if (state.remote.busy) "Memeriksa akun…" else "Masuk")
         }
 
+        if (state.serverConfigured && state.canWorkOffline) {
+            androidx.compose.material3.TextButton(onClick = { viewModel.offline(onLoginSuccess) }) { Text("Lanjutkan pekerjaan tersimpan") }
+        }
         Text(
-            text = "Prototipe hackathon — seluruh data adalah simulasi.",
+            text = if (state.serverConfigured) "Catatan tetap dapat dikerjakan tanpa internet setelah masuk pertama kali." else "Mode demo — seluruh data adalah simulasi.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

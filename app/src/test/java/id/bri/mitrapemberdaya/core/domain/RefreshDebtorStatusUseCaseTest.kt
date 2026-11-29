@@ -48,7 +48,7 @@ class RefreshDebtorStatusUseCaseTest {
     }
 
     @Test
-    fun `tanpa data skor nol dan status PERHATIAN`() {
+    fun `tanpa kunjungan skor nol dan sinyal perlu pendampingan`() {
         val derived = RefreshDebtorStatusUseCase.computeDerived(
             completedSteps = 0,
             totalSteps = 12,
@@ -57,6 +57,6 @@ class RefreshDebtorStatusUseCaseTest {
             now = now,
         )
         assertEquals(0, derived.score)
-        assertEquals(StatusDebitur.PERHATIAN, derived.status)
+        assertEquals(StatusDebitur.SINYAL, derived.status)
     }
 }

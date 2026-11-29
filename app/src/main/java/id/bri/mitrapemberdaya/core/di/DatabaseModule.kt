@@ -1,5 +1,7 @@
 package id.bri.mitrapemberdaya.core.di
 
+import id.bri.mitrapemberdaya.core.database.MIGRATION_1_2
+import id.bri.mitrapemberdaya.core.database.dao.FollowUpDao
 import android.content.Context
 import androidx.room.Room
 import dagger.Module
@@ -24,10 +26,11 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME)
-            // MVP: skema masih berkembang. Migrasi nyata = TODO production.
-            .fallbackToDestructiveMigration()
+            .addMigrations(MIGRATION_1_2)
             .build()
 
+    @Provides fun provideBusinessDraftDao(db: AppDatabase): id.bri.mitrapemberdaya.core.database.dao.BusinessDraftDao = db.businessDraftDao()
+    @Provides fun provideFollowUpDao(db: AppDatabase): FollowUpDao = db.followUpDao()
     @Provides fun providePartnerDao(db: AppDatabase): PartnerDao = db.partnerDao()
     @Provides fun provideDebtorDao(db: AppDatabase): DebtorDao = db.debtorDao()
     @Provides fun provideVisitDao(db: AppDatabase): VisitDao = db.visitDao()

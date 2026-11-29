@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.bri.mitrapemberdaya.core.data.AppPreferences
+import id.bri.mitrapemberdaya.core.domain.PilotRules
 import id.bri.mitrapemberdaya.core.domain.DomainRules
 import id.bri.mitrapemberdaya.core.domain.IncentiveSummary
 import id.bri.mitrapemberdaya.core.model.StatusDebitur
@@ -43,23 +44,24 @@ class IncentiveViewModel @Inject constructor(
             repository.observeDebtors(partnerId),
             repository.observeVisitsByPartner(partnerId),
             repository.observeLastVisitPerDebtor(),
-        ) { debtors, visits, lastVisits ->
+            repository.observeFollowUps(partnerId),
+        ) { debtors, visits, lastVisits, plans ->
             val now = System.currentTimeMillis()
             val lastVisitByDebtor = lastVisits.associate { it.debtorId to it.lastVisitAt }
 
             // Fee dasar: kunjungan terverifikasi kuartal berjalan, dibatasi 2/debitur/bulan.
             val cappedVisits = visits
-                .filter { it.verified && it.visitedAt >= quarterStart }
+                .filter { it.verified && it.visitedAt >= quarterStart && it.visitedAt <= now }
                 .groupBy { it.debtorId to formatYearMonth(it.visitedAt) }
                 .values
                 .sumOf { minOf(it.size, DomainRules.MAX_VISIT_PER_DEBTOR_PER_MONTH) }
 
-            val graduated = debtors.count { it.recommendedAt != null }
-            val lancar = debtors.count { it.status == StatusDebitur.SEHAT }
+            val quarterEnd = Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Jakarta")).apply { timeInMillis = quarterStart; add(Calendar.MONTH, 3) }.timeInMillis
+            val graduated = debtors.count { PilotRules.graduationEligible(it.graduationStage, it.graduatedAt, quarterStart, quarterEnd) }
+            val lancar = debtors.count { it.paymentConfirmedPeriod == currentQuarterLabel() }
+            val planByDebtor = plans.associateBy { it.debtorId }
             val signalWithoutFollowUp = debtors.count { debtor ->
-                debtor.status == StatusDebitur.SINYAL &&
-                    DomainRules.daysSince(lastVisitByDebtor[debtor.id], now)
-                        .let { it == null || it > DomainRules.ATTENTION_NO_VISIT_MIN_DAYS }
+                debtor.status == StatusDebitur.SINYAL && planByDebtor[debtor.id]?.completedAt == null
             }
 
             val summary = DomainRules.computeIncentive(
@@ -81,7 +83,7 @@ class IncentiveViewModel @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), IncentiveUiState())
 
-    private fun startOfQuarterMillis(): Long = Calendar.getInstance().apply {
+    private fun startOfQuarterMillis(): Long = Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Jakarta")).apply {
         val firstMonthOfQuarter = (get(Calendar.MONTH) / 3) * 3
         set(Calendar.MONTH, firstMonthOfQuarter)
         set(Calendar.DAY_OF_MONTH, 1)
@@ -92,7 +94,7 @@ class IncentiveViewModel @Inject constructor(
     }.timeInMillis
 
     private fun currentQuarterLabel(): String {
-        val cal = Calendar.getInstance()
+        val cal = Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Jakarta"))
         val q = cal.get(Calendar.MONTH) / 3 + 1
         return "${cal.get(Calendar.YEAR)}-Q$q"
     }

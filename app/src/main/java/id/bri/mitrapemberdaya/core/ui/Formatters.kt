@@ -62,11 +62,11 @@ fun formatTanggal(millis: Long): String = dateFormat.format(Date(millis))
 
 /** Bulan berjalan dalam format periodMonth "yyyy-MM". */
 fun periodeBulanIni(now: Long = System.currentTimeMillis()): String =
-    SimpleDateFormat("yyyy-MM", localeId).format(Date(now))
+    SimpleDateFormat("yyyy-MM", localeId).apply { timeZone = java.util.TimeZone.getTimeZone("Asia/Jakarta") }.format(Date(now))
 
 /** Bulan dari timestamp dalam format "yyyy-MM" (untuk grouping fee per bulan). */
 fun formatYearMonth(millis: Long): String =
-    SimpleDateFormat("yyyy-MM", localeId).format(Date(millis))
+    SimpleDateFormat("yyyy-MM", localeId).apply { timeZone = java.util.TimeZone.getTimeZone("Asia/Jakarta") }.format(Date(millis))
 
 /** Persentase bulat, mis. 0.83 → "83%". */
 fun formatPersen(ratio: Double): String = "${Math.round(ratio * 100)}%"

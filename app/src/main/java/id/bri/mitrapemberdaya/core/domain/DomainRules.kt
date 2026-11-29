@@ -141,6 +141,7 @@ object DomainRules {
             revenueDropPercent = revenueDropPercent,
             daysWithoutVisit = daysWithoutVisit,
             decliningTwice = hasConsecutiveDecline(conditionsNewestFirst),
+            neverVisited = daysSinceLastVisit == null,
         )
     }
 
@@ -226,8 +227,9 @@ data class EarlySignals(
     val revenueDropPercent: Int?,
     val daysWithoutVisit: Int?,
     val decliningTwice: Boolean,
+    val neverVisited: Boolean = false,
 ) {
-    val any: Boolean get() = revenueDropPercent != null || daysWithoutVisit != null || decliningTwice
+    val any: Boolean get() = revenueDropPercent != null || daysWithoutVisit != null || decliningTwice || neverVisited
 }
 
 /** Ringkasan insentif kuartal per tipe (rupiah). [penalti] positif = nilai potongan. */

@@ -1,0 +1,51 @@
+'use strict';
+const $ = (id) => document.getElementById(id);
+const rupiah = (n) => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+const date = (n) => n ? new Date(n).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'}) : 'Belum ada';
+const stages = {NONE:'Belum direkomendasikan',RECOMMENDED:'Direkomendasikan',REVIEWED:'Sudah ditinjau',APPROVED:'Disetujui',GRADUATED:'Graduasi terkonfirmasi'};
+let state, pendingDecision;
+function el(tag, value, cls){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(cls)n.className=cls;return n;}
+function button(label, fn, quiet=false){const b=el('button',label,quiet?'quiet':'');b.type='button';b.addEventListener('click',fn);return b;}
+async function api(path, body){const response=await fetch(path,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json','X-Mitra-Client':'1'},body:body===undefined?undefined:JSON.stringify(body)});const data=await response.json();if(!response.ok){if(response.status===401){$('workspace').hidden=true;$('login').hidden=false;$('logout').hidden=true;}throw Error(data.message||'Permintaan gagal.');}return data;}
+function notice(message){$('notice').textContent=message;}
+function empty(container, message){if(!container.childElementCount)container.append(el('p',message,'empty'));}
+function card(title,subtitle,badge){const c=el('article',undefined,'card');const content=el('div');content.append(el('h4',title));if(subtitle)content.append(el('p',subtitle));if(badge)content.append(el('span',badge,'badge'));const actions=el('div',undefined,'actions');c.append(content,actions);return {c,content,actions};}
+function field(name,label,options){const l=el('label',label);const select=el('select');select.name=name;for(const [value,title] of options){const opt=el('option',title);opt.value=value;select.append(opt);}l.append(select);return l;}
+function decision(title, description, values, fields=[]){pendingDecision=values;$('dialog-title').textContent=title;$('dialog-description').textContent=description;$('decision-form').reset();$('dialog-error').textContent='';$('decision-fields').replaceChildren(...fields);$('decision-dialog').showModal();}
+function render(){
+ const r=state.report, s=state.settings;
+ $('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;
+ $('program-name').textContent=s.programName;$('period').textContent=`${r.period} · Waktu Jakarta · ${state.debtors.length} binaan`;
+ $('metrics').replaceChildren();for(const [label,value] of [['Binaan',r.debtors],['Sinyal belum selesai',r.unresolvedSignals],['Kunjungan menunggu',r.pendingVisits],['Graduasi terkonfirmasi',r.graduated]]){const m=el('div',undefined,'metric');m.append(el('strong',String(value)),el('span',label));$('metrics').append(m);}
+ $('outcomes').replaceChildren();for(const [label,value] of [['Tindak lanjut selesai',r.completedFollowUps],['Pembayaran lancar dikonfirmasi lembaga',r.paymentConfirmed],['Estimasi insentif pembina kuartal ini',rupiah(r.estimatedIncentive)]])$('outcomes').append(el('dt',label),el('dd',String(value)));
+ $('audit').replaceChildren();const eventLabels={'sync.visits':'Kunjungan terkirim','sync.updates':'Data usaha terkirim','sync.progress':'Progres modul terkirim','sync.followUps':'Tindak lanjut diperbarui','recommendation':'Rekomendasi diajukan','decision.visit':'Kunjungan diperiksa','decision.graduation':'Tahap graduasi diperbarui','decision.payment':'Pembayaran dikonfirmasi','decision.assignment':'Penugasan diperbarui','settings':'Pengaturan diperbarui'};state.audit.slice(0,8).forEach(a=>$('audit').append(el('li',`${date(a.at)} · ${eventLabels[a.event]||'Aktivitas program'} · #${a.ref}`)));empty($('audit'),'Belum ada aktivitas.');
+ for(const [key,value] of Object.entries(s)){const input=$('settings-form').elements.namedItem(key);if(input)input.value=value;}
+ const estimate=s.baseMonthlyPrice+Math.max(0,r.activePartners-s.includedPartners)*s.extraPartnerPrice;
+ $('billing').textContent=`${r.activePartners} mitra aktif pada bulan ini. Pratinjau berdasarkan harga yang Anda tetapkan: ${rupiah(estimate)}. Harga nol berarti belum dikonfigurasi.`;
+ renderTasks();renderVisits();renderGraduation();
+}
+function renderTasks(){
+ const list=$('task-list');list.replaceChildren();const query=$('search').value.toLocaleLowerCase('id-ID');
+ const ordered=[...state.debtors].sort((a,b)=>({SINYAL:0,PERHATIAN:1,SEHAT:2}[a.status])-({SINYAL:0,PERHATIAN:1,SEHAT:2}[b.status]));
+ for(const d of ordered){if(!`${d.businessName} ${d.name}`.toLocaleLowerCase('id-ID').includes(query))continue;
+ const f=state.followUps.find(x=>x.debtorId===d.id),partner=state.partners.find(x=>x.id===d.partnerId);
+ const {c,content,actions}=card(d.businessName,`${d.name} · ${partner?.name||'Belum ditugaskan'}`,d.status==='SEHAT'?'Usaha sehat':d.status==='SINYAL'?'Sinyal usaha':'Perlu perhatian');
+ content.append(el('p',d.signalReasons.join(' · ')||'Lanjutkan pembinaan sesuai jadwal.'));
+ if(f){content.append(el('p',`${f.action} · Tenggat ${date(f.dueAt)}`));content.append(el('p',f.completedAt?`Selesai: ${f.outcome}`:'Menunggu hasil tindak lanjut'));}
+ actions.append(button('Ubah penugasan',()=>decision('Ubah penugasan',d.businessName,{kind:'assignment',id:d.id},[field('partnerId','Mitra penanggung jawab',state.partners.map(p=>[p.id,p.name]))]),true));
+ actions.append(button('Konfirmasi pembayaran',()=>decision('Konfirmasi pembayaran lembaga',`Periode ${state.report.period}. Catat sumber verifikasi, bukan kondisi usaha.`,{kind:'payment',id:d.id,period:state.report.period},[field('confirmed','Status pembayaran',[['true','Lancar terkonfirmasi'],['false','Cabut konfirmasi']])]),true));list.append(c);
+ }empty(list,'Tidak ada binaan yang cocok.');
+}
+function distance(a,b){if(a.lat==null||a.lng==null||b.lat==null||b.lng==null)return null;const rad=Math.PI/180;const x=(b.lat-a.lat)*rad,y=(b.lng-a.lng)*rad;const h=Math.sin(x/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(y/2)**2;return Math.round(6371000*2*Math.asin(Math.min(1,Math.sqrt(h))));}
+function renderVisits(){const list=$('visit-list');list.replaceChildren();const sorted=[...state.visits].sort((a,b)=>Number(a.verified||!!a.reviewNote)-Number(b.verified||!!b.reviewNote)||b.visitedAt-a.visitedAt);for(const v of sorted){const d=state.debtors.find(x=>x.id===v.debtorId);if(!d)continue;const {c,content,actions}=card(d.businessName,date(v.visitedAt),v.verified?'Disetujui':v.reviewNote?'Belum disetujui':'Menunggu pemeriksaan');const dist=distance(v,d),duplicate=state.visits.some(x=>x.id!==v.id&&x.debtorId===v.debtorId&&Math.abs(x.visitedAt-v.visitedAt)<30*60*1000);content.append(el('p',v.lat==null?'Tanpa koordinat GPS':`Koordinat ${v.lat.toFixed(5)}, ${v.lng.toFixed(5)}${dist===null?'':` · ${dist} meter dari lokasi usaha`}`));if(duplicate)content.append(el('p','Periksa: ada kunjungan lain dalam 30 menit.','badge warning'));if(v.note)content.append(el('p',v.note));if(v.reviewNote)content.append(el('p',`Hasil pemeriksaan: ${v.reviewNote}`));actions.append(button('Periksa',()=>decision('Periksa kunjungan',`${d.businessName} · ${date(v.visitedAt)}`,{kind:'visit',id:v.id},[field('approved','Keputusan',[['true','Setujui sebagai dasar fee'],['false','Tolak / cabut persetujuan']])]),true));list.append(c);}empty(list,'Belum ada kunjungan terkirim.');}
+function renderGraduation(){const list=$('graduation-list');list.replaceChildren();for(const d of state.debtors.filter(x=>x.graduationStage!=='NONE')){const {c,content,actions}=card(d.businessName,`${d.name} · Skor pembinaan ${d.graduationScore}/100`,stages[d.graduationStage]);const next={RECOMMENDED:['REVIEWED','Tandai sudah ditinjau'],REVIEWED:['APPROVED','Setujui hasil peninjauan'],APPROVED:['GRADUATED','Konfirmasi graduasi']}[d.graduationStage];if(next)actions.append(button(next[1],()=>decision(next[1],`${d.businessName}. Sertakan dasar keputusan lembaga.`,{kind:'graduation',id:d.id,stage:next[0]})));else content.append(el('p',`Terkonfirmasi ${date(d.graduatedAt)}`));list.append(c);}empty(list,'Belum ada rekomendasi graduasi. Rekomendasi diajukan mitra dari aplikasi.');}
+async function refresh(){try{state=await api('/api/dashboard');render();notice('');}catch(e){notice(e.message);}}
+$('login-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const data=Object.fromEntries(new FormData(e.target));await api('/api/login',data);e.target.reset();await refresh();}catch(err){notice(err.message);}finally{b.disabled=false;}});
+$('logout').addEventListener('click',async()=>{try{await api('/api/logout',{});state=null;$('workspace').hidden=true;$('login').hidden=false;$('logout').hidden=true;notice('Anda sudah keluar.');}catch(e){notice(e.message);}});
+$('refresh').addEventListener('click',refresh);$('search').addEventListener('input',()=>state&&renderTasks());
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.hidden=t.id!==b.dataset.tab);document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('selected',x===b));}));
+$('cancel').addEventListener('click',()=>$('decision-dialog').close());
+$('decision-form').addEventListener('submit',async e=>{e.preventDefault();const b=$('confirm');b.disabled=true;try{const fields=Object.fromEntries(new FormData(e.target));for(const k of ['approved','confirmed'])if(k in fields)fields[k]=fields[k]==='true';if('partnerId'in fields)fields.partnerId=Number(fields.partnerId);state=await api('/api/decision',{...pendingDecision,...fields});$('decision-dialog').close();render();notice('Keputusan tersimpan.');}catch(err){$('dialog-error').textContent=err.message;}finally{b.disabled=false;}});
+$('settings-form').addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));for(const k of ['baseMonthlyPrice','includedPartners','extraPartnerPrice'])data[k]=Number(data[k]);e.submitter.disabled=true;try{await api('/api/settings',data);await refresh();notice('Pengaturan tersimpan.');}catch(err){notice(err.message);}finally{e.submitter.disabled=false;}});
+// Reuse an existing HttpOnly session; no bearer token is stored by this browser.
+refresh();

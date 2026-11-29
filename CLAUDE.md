@@ -1,3 +1,7 @@
+# Lingkup terkini
+
+Pengguna telah mengizinkan pengembangan menuju pilot komersial. Implementasi server, autentikasi, dashboard supervisor web, dan sinkronisasi nyata kini termasuk lingkup. Gunakan `docs/07-pilot-operations.md` dan README untuk status terkini. Batas MVP di bagian historis di bawah tidak melarang pekerjaan pilot ini. Jangan memakai data pribadi nyata atau mengklaim siap produksi sebelum pekerjaan keamanan dan penerimaan selesai.
+
 # CLAUDE.md — Instruksi Proyek: Mitra Pemberdaya (Android)
 
 ## Konteks Proyek

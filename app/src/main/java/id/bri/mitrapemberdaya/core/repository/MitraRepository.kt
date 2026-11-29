@@ -10,12 +10,18 @@ import id.bri.mitrapemberdaya.core.database.entity.IncentiveLedgerEntity
 import id.bri.mitrapemberdaya.core.database.entity.PartnerEntity
 import id.bri.mitrapemberdaya.core.database.entity.VisitEntity
 import kotlinx.coroutines.flow.Flow
+import id.bri.mitrapemberdaya.core.database.entity.FollowUpEntity
 
 /**
  * Source of truth aplikasi. MVP: diimplementasi oleh [RoomRepository] (Room + seed).
  * Jalur production akan menambah impl berbasis Retrofit (docs/02-arsitektur.md §4).
  */
 interface MitraRepository {
+    fun observeSuspendedPendingCount(): Flow<Int>
+    fun observeFollowUps(partnerId: Long): Flow<List<FollowUpEntity>>
+    fun observeFollowUp(debtorId: Long): Flow<FollowUpEntity?>
+    suspend fun saveFollowUp(debtorId: Long, action: String, dueAt: Long, outcome: String, completed: Boolean)
+
     fun observePartners(): Flow<List<PartnerEntity>>
     fun observePartner(id: Long): Flow<PartnerEntity?>
     suspend fun getPartner(id: Long): PartnerEntity?
@@ -54,7 +60,7 @@ interface MitraRepository {
     /** Jumlah record lokal yang belum tersinkron (P1 "Sinkronkan"). */
     fun observePendingSyncCount(): Flow<Int>
 
-    /** Simulasi sync: ubah record LOCAL → SYNCED, kembalikan ringkasan yang "terkirim". */
+    /** Kirim batch nyata; akui hanya versi record yang diterima server. */
     suspend fun syncLocalRecords(): SyncSummary
 }
 
@@ -63,6 +69,8 @@ data class SyncSummary(
     val kunjungan: Int,
     val updateUsaha: Int,
     val progresModul: Int,
+    val tindakLanjut: Int = 0,
+    val rekomendasi: Int = 0,
 ) {
-    val total: Int get() = kunjungan + updateUsaha + progresModul
+    val total: Int get() = kunjungan + updateUsaha + progresModul + tindakLanjut + rekomendasi
 }

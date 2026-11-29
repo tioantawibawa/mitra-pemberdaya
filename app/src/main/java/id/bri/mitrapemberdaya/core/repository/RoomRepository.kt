@@ -18,11 +18,17 @@ import id.bri.mitrapemberdaya.core.database.entity.VisitEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
+import id.bri.mitrapemberdaya.core.database.dao.FollowUpDao
+import id.bri.mitrapemberdaya.core.database.entity.FollowUpEntity
+import id.bri.mitrapemberdaya.core.domain.PilotRules
+import id.bri.mitrapemberdaya.core.model.SyncStatus
 import javax.inject.Singleton
 
 /** Implementasi default (Room = source of truth). */
 @Singleton
 class RoomRepository @Inject constructor(
+    private val sync: id.bri.mitrapemberdaya.core.network.PilotSync,
+    private val followUpDao: FollowUpDao,
     private val partnerDao: PartnerDao,
     private val debtorDao: DebtorDao,
     private val visitDao: VisitDao,
@@ -30,6 +36,17 @@ class RoomRepository @Inject constructor(
     private val coachingDao: CoachingDao,
     private val incentiveDao: IncentiveDao,
 ) : MitraRepository {
+
+    override fun observeSuspendedPendingCount() = debtorDao.observeSuspendedPendingCount()
+    override fun observeFollowUps(partnerId: Long) = followUpDao.observeByPartner(partnerId)
+    override fun observeFollowUp(debtorId: Long) = followUpDao.observeByDebtor(debtorId)
+    override suspend fun saveFollowUp(debtorId: Long, action: String, dueAt: Long, outcome: String, completed: Boolean) {
+        PilotRules.validateFollowUp(action, outcome, completed)
+        val debtor = requireNotNull(debtorDao.getById(debtorId))
+        val now = maxOf(System.currentTimeMillis(), (followUpDao.get(debtorId)?.updatedAt ?: 0) + 1)
+        followUpDao.upsert(FollowUpEntity(debtorId, debtor.partnerId, action.trim(), dueAt,
+            outcome.trim(), if (completed) now else null, now))
+    }
 
     override fun observePartners(): Flow<List<PartnerEntity>> = partnerDao.observeAll()
     override fun observePartner(id: Long): Flow<PartnerEntity?> = partnerDao.observeById(id)
@@ -61,14 +78,23 @@ class RoomRepository @Inject constructor(
     override fun observeLastVisitPerDebtor(): Flow<List<DebtorLastVisit>> =
         visitDao.observeLastVisitPerDebtor()
 
-    override suspend fun addVisit(visit: VisitEntity): Long = visitDao.insert(visit)
+    override suspend fun addVisit(visit: VisitEntity): Long = visitDao.insert(visit.copy(id = newRecordId(), verified = false))
 
-    override suspend fun addBusinessUpdate(update: BusinessUpdateEntity): Long =
-        businessUpdateDao.insert(update)
+    override suspend fun addBusinessUpdate(update: BusinessUpdateEntity): Long {
+        val previous = businessUpdateDao.getByDebtor(update.debtorId).firstOrNull { it.periodMonth == update.periodMonth }
+        val record = update.copy(id = previous?.id ?: newRecordId(), createdAt = previous?.createdAt ?: update.createdAt,
+            updatedAt = maxOf(System.currentTimeMillis(), (previous?.updatedAt ?: 0) + 1))
+        businessUpdateDao.merge(record)
+        return record.id
+    }
 
     override suspend fun setStepCompleted(debtorId: Long, stepId: Long, completed: Boolean) {
-        coachingDao.upsertProgress(
+        val previous = coachingDao.getProgressByDebtor(debtorId).firstOrNull { it.stepId == stepId }
+        coachingDao.merge(
             CoachingProgressEntity(
+                id = previous?.id ?: newRecordId(),
+                createdAt = previous?.createdAt ?: System.currentTimeMillis(),
+                updatedAt = maxOf(System.currentTimeMillis(), (previous?.updatedAt ?: 0) + 1),
                 debtorId = debtorId,
                 stepId = stepId,
                 completedAt = if (completed) System.currentTimeMillis() else null,
@@ -78,8 +104,9 @@ class RoomRepository @Inject constructor(
 
     override suspend fun recommendDebtor(debtorId: Long) {
         val debtor = debtorDao.getById(debtorId) ?: return
+        require(debtor.graduationScore >= 70 && debtor.graduationStage == "NONE")
         val now = System.currentTimeMillis()
-        debtorDao.update(debtor.copy(recommendedAt = now, updatedAt = now))
+        debtorDao.update(debtor.copy(recommendedAt = now, graduationStage = "RECOMMENDED", updatedAt = now, syncStatus = SyncStatus.LOCAL))
     }
 
     override fun observeModules(): Flow<List<CoachingModuleEntity>> = coachingDao.observeModules()
@@ -94,11 +121,12 @@ class RoomRepository @Inject constructor(
         visitDao.observeLocalCount(),
         businessUpdateDao.observeLocalCount(),
         coachingDao.observeLocalProgressCount(),
-    ) { a, b, c -> a + b + c }
+        followUpDao.observeLocalCount(),
+        debtorDao.observePendingRecommendationCount(),
+    ) { a, b, c, d, e -> a + b + c + d + e }
 
-    override suspend fun syncLocalRecords(): SyncSummary = SyncSummary(
-        kunjungan = visitDao.markAllSynced(),
-        updateUsaha = businessUpdateDao.markAllSynced(),
-        progresModul = coachingDao.markProgressSynced(),
-    )
+    override suspend fun syncLocalRecords(): SyncSummary = sync.sync()
+
+    // Cukup besar untuk perangkat offline; tetap tepat saat dibaca JavaScript (53 bit).
+    private fun newRecordId(): Long = (java.util.UUID.randomUUID().mostSignificantBits and ((1L shl 52) - 1)) + 1
 }
