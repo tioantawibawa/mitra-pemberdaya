@@ -36,6 +36,11 @@ class PilotSync @Inject constructor(
             .build().create(PilotApi::class.java)
     }
 
+    suspend fun register(name: String, email: String, password: String): Unit = mutex.withLock {
+        check(configured) { "Server belum dikonfigurasi." }
+        api.register(PilotRegistration(name.trim(), email.trim().lowercase(), password))
+    }
+
     suspend fun login(email: String, password: String): Unit = mutex.withLock {
         check(configured) { "Server belum dikonfigurasi." }
         val account = email.trim().lowercase()

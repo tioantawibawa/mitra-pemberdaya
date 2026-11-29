@@ -1,5 +1,7 @@
 # Mitra Pemberdaya — Pilot Operasional
 
+**Perubahan 0.3.0:** halaman Masuk/Daftar dengan email dan password, akun mitra baru tanpa akses binaan otomatis, dan Google Sheets sebagai penyimpanan server utama. Room di tablet tetap menjadi cache pekerjaan offline. Akun demo tidak lagi dibuat otomatis. Aktivasi memerlukan endpoint HTTPS dan identitas server yang diberi akses ke Sheet. Panduan: [Google Sheets dan registrasi](docs/09-google-sheets-auth.md).
+
 Versi ini menambah Tugas Hari Ini, tindak lanjut persisten, draf usaha, autentikasi dan sinkronisasi server, serta dashboard supervisor. Rekomendasi graduasi dan kondisi usaha kini dipisahkan dari hasil graduasi dan pembayaran yang dikonfirmasi lembaga.
 
 **Panduan menjalankan, konfigurasi server/Android, skenario uji, dan batas kesiapan komersial: [docs/07-pilot-operations.md](docs/07-pilot-operations.md).**

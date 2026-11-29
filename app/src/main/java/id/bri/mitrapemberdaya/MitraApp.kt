@@ -11,7 +11,6 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.debounce
 import dagger.hilt.android.HiltAndroidApp
-import id.bri.mitrapemberdaya.core.database.SeedDataInitializer
 import id.bri.mitrapemberdaya.core.database.dao.DebtorDao
 import id.bri.mitrapemberdaya.core.domain.RefreshDebtorStatusUseCase
 import kotlinx.coroutines.CoroutineScope
@@ -26,7 +25,6 @@ class MitraApp : Application() {
     @Inject lateinit var sync: PilotSync
     @Inject lateinit var session: SecureSession
     @Inject lateinit var repository: MitraRepository
-    @Inject lateinit var seedDataInitializer: SeedDataInitializer
     @Inject lateinit var debtorDao: DebtorDao
     @Inject lateinit var refreshDebtorStatus: RefreshDebtorStatusUseCase
 
@@ -45,9 +43,7 @@ class MitraApp : Application() {
             }
         }
         appScope.launch {
-            // Seed data demo sekali saat first-launch (docs/02-arsitektur.md §3).
-            if (BuildConfig.PILOT_API_URL.isBlank()) seedDataInitializer.seedIfNeeded()
-            // Refresh status & skor seluruh debitur saat app start (docs/03 §4).
+            // Hanya refresh cache akun. Tidak membuat akun atau data demo otomatis.
             debtorDao.getAllIds().forEach { refreshDebtorStatus(it) }
         }
     }

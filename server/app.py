@@ -1,4 +1,4 @@
-"""Pilot API and supervisor dashboard. Python 3.11+, SQLite, no third-party runtime packages."""
+"""Pilot API with Google Sheets storage; SQLite is an explicit local test option."""
 from __future__ import annotations
 import argparse
 import csv
@@ -54,11 +54,7 @@ def password_hash(password, salt):
     return hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1).hex()
 
 
-class Store:
-    def __init__(self, path):
-        self.path = str(path)
-        with self.db() as db:
-            db.executescript('''
+SCHEMA = '''
                 PRAGMA journal_mode=WAL;
                 CREATE TABLE IF NOT EXISTS tenants(id TEXT PRIMARY KEY, settings TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, tenant TEXT NOT NULL,
@@ -73,7 +69,14 @@ class Store:
                   ref TEXT NOT NULL, detail TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS login_attempts(key TEXT PRIMARY KEY, count INTEGER NOT NULL,
                   reset_at INTEGER NOT NULL);
-            ''')
+            '''
+
+
+class Store:
+    def __init__(self, path):
+        self.path = str(path)
+        with self.db() as db:
+            db.executescript(SCHEMA)
 
     @contextmanager
     def db(self):
@@ -96,6 +99,40 @@ class Store:
                 require(self.get(db, tenant, 'partners', partner_id), 'Profil mitra tidak ditemukan.')
             db.execute('INSERT INTO users(tenant,email,salt,password,role,partner_id) VALUES(?,?,?,?,?,?)',
                        (tenant, email.lower().strip(), salt, password_hash(password, salt), role, partner_id))
+
+    def register(self, tenant, name, email, password, client='local'):
+        """Public signup creates an unassigned partner, never a supervisor or borrower access."""
+        name = text(name, 2, 100)
+        email = text(email, 3, 254).lower()
+        require(re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email), 'Alamat email tidak valid.')
+        require(isinstance(password, str) and 12 <= len(password) <= 1024,
+                'Password harus terdiri dari 12–1024 karakter.')
+        key = hashlib.sha256(('register:' + client).encode()).hexdigest()
+        salt = secrets.token_hex(16)
+        with self.db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            attempt = db.execute('SELECT * FROM login_attempts WHERE key=?', (key,)).fetchone()
+            require(not attempt or attempt['reset_at'] <= now_ms() or attempt['count'] < 8,
+                    'Terlalu banyak pendaftaran. Coba lagi dalam 15 menit.', 429)
+            require(db.execute('SELECT 1 FROM tenants WHERE id=?', (tenant,)).fetchone(),
+                    'Pendaftaran belum tersedia.', 503)
+            # Commit the limiter even for duplicates; do not roll it back with an ApiError.
+            count = attempt['count'] + 1 if attempt and attempt['reset_at'] > now_ms() else 1
+            db.execute('INSERT OR REPLACE INTO login_attempts VALUES(?,?,?)',
+                       (key, count, attempt['reset_at'] if count > 1 else now_ms()+900_000))
+            if db.execute('SELECT 1 FROM users WHERE email=?', (email,)).fetchone():
+                return False
+            digest = password_hash(password, salt)
+            ids = [int(r['key']) for r in db.execute(
+                "SELECT key FROM records WHERE tenant=? AND kind='partners'", (tenant,))]
+            pid = max(ids, default=0) + 1
+            now = now_ms()
+            self.put(db, tenant, 'partners', pid, dict(id=pid, name=name, type='AGEN_PEMBERDAYA',
+                region='', phone='', createdAt=now, updatedAt=now, syncStatus='SYNCED'))
+            cursor = db.execute('INSERT INTO users(tenant,email,salt,password,role,partner_id) VALUES(?,?,?,?,?,?)',
+                               (tenant, email, salt, digest, 'partner', pid))
+            self.audit(db, {'tenant':tenant, 'id':cursor.lastrowid}, 'register', pid, {})
+        return True
 
     def login(self, email, password, client='local'):
         require(isinstance(email, str) and isinstance(password, str), 'Isi email dan password.')
@@ -443,6 +480,13 @@ class Handler(BaseHTTPRequestHandler):
             require(0<size<=2_000_000,'Ukuran permintaan tidak valid.',413)
             payload=json.loads(self.rfile.read(size))
             require(isinstance(payload,dict),'Objek JSON diperlukan.')
+        if self.command=='POST' and path=='/api/register':
+            tenant = self.server.registration_tenant
+            require(tenant, 'Pendaftaran belum tersedia. Hubungi pengelola.', 503)
+            created = store.register(tenant, payload.get('name'), payload.get('email'),
+                                     payload.get('password'), self.client_address[0])
+            require(created, 'Pendaftaran tidak dapat diselesaikan. Jika sudah memiliki akun, silakan masuk.', 409)
+            return self.send(201, {'message':'Akun berhasil dibuat. Silakan masuk.'})
         if self.command=='POST' and path=='/api/login':
             result=store.login(payload.get('email'),payload.get('password'),self.client_address[0])
             require(result,'Email atau password salah.',401)
@@ -496,17 +540,19 @@ class Handler(BaseHTTPRequestHandler):
     do_POST=handle_request
 
 
-def make_server(store, host='127.0.0.1', port=8080, origin=None, secure_cookie=True):
+def make_server(store, host='127.0.0.1', port=8080, origin=None, secure_cookie=True, registration_tenant=None):
     server=ThreadingHTTPServer((host,port),Handler)
     server.store=store
     server.origin=origin or f'http://{host}:{server.server_port}'
     server.secure_cookie=secure_cookie
+    server.registration_tenant=registration_tenant
     return server
 
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('command',choices=['serve','seed-demo','create-user'])
+    parser.add_argument('command',choices=['serve','seed-demo','create-user','init-program'])
+    parser.add_argument('--storage',choices=['sheets','sqlite'],default=os.getenv('MITRA_STORAGE','sheets'))
     parser.add_argument('--db',default=os.getenv('MITRA_DB','mitra-pilot.sqlite3'))
     parser.add_argument('--tenant',default='demo')
     parser.add_argument('--email')
@@ -515,17 +561,28 @@ def main():
     parser.add_argument('--host',default='127.0.0.1')
     parser.add_argument('--port',type=int,default=8080)
     args=parser.parse_args()
-    store=Store(args.db)
-    if args.command=='seed-demo':
+    if args.storage == 'sheets':
+        from server.sheets_store import SheetsStore, GoogleSheetsClient
+        store=SheetsStore(GoogleSheetsClient(os.environ['MITRA_SPREADSHEET_ID']))
+    else:
+        store=Store(args.db)  # Explicit local development/test option only.
+    if args.command=='init-program':
+        with store.db() as db:
+            require(not db.execute('SELECT 1 FROM tenants WHERE id=?',(args.tenant,)).fetchone(), 'Program sudah ada.')
+            db.execute('INSERT INTO tenants VALUES(?,?)',(args.tenant,json.dumps(dict(programName='Mitra Pemberdaya',baseMonthlyPrice=0,includedPartners=10,extraPartnerPrice=0))))
+    elif args.command=='seed-demo':
         store.seed_demo(args.tenant)
     elif args.command=='create-user':
         import getpass
         store.create_user(args.tenant,text(args.email,3,254),getpass.getpass('Password (minimal 12 karakter): '),args.role,args.partner_id)
     else:
-        server=make_server(store,args.host,args.port,os.getenv('MITRA_ORIGIN'),os.getenv('MITRA_DEV_HTTP')!='1')
+        server=make_server(store,args.host,args.port,os.getenv('MITRA_ORIGIN'),os.getenv('MITRA_DEV_HTTP')!='1',os.getenv('MITRA_REGISTRATION_TENANT'))
         print(f'Dashboard siap pada http://{args.host}:{args.port}; data hanya simulasi bila memakai seed-demo.',flush=True)
         server.serve_forever()
 
 
 if __name__=='__main__':
+    # SheetsStore imports this module. Keep one ApiError/Store identity under -m too.
+    import sys
+    sys.modules['server.app'] = sys.modules[__name__]
     main()
